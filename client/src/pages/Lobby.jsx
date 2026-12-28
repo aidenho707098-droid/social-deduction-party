@@ -145,6 +145,9 @@ export default function Lobby() {
           }
           setError('')
           setRoom(res.room)
+          // We may have missed a whole round: treat the next update as new. Our
+          // own role is always re-sent right after it.
+          lastRoundRef.current = null
         }
       )
     }
@@ -160,11 +163,14 @@ export default function Lobby() {
       // right after this one — clear out last round's role now so there's
       // no chance of briefly rendering stale private data (a Fact or Fake
       // option id, a Black Magic curse) under the new round's screen
-      // before the real one lands.
+      // before the real one lands. Only when a round or one of these phases
+      // STARTS: other updates (someone reconnecting) don't re-send roles.
       const g = nextRoom.game
-      const roundChanged = g && g.roundIndex !== lastRoundRef.current
-      if (g) lastRoundRef.current = g.roundIndex
-      if (roundChanged || g?.phase === 'reveal' || g?.phase === 'write' || g?.phase === 'pick') {
+      const last = lastRoundRef.current
+      const roundChanged = g && (g.id !== last?.id || g.roundIndex !== last?.roundIndex)
+      const phaseStarted = g && g.phase !== last?.phase && ['reveal', 'write', 'pick'].includes(g.phase)
+      lastRoundRef.current = g ? { id: g.id, roundIndex: g.roundIndex, phase: g.phase } : null
+      if (roundChanged || phaseStarted) {
         setMyRole(null)
       }
     }
