@@ -1,7 +1,9 @@
-import { PlayerDot } from '../../PlayerDot'
+import OutcomeCard from '../../theme/OutcomeCard'
+import PlayerAvatar from '../../theme/PlayerAvatar'
 import { playerColorMap } from '../../playerColors'
 
 export default function Results({
+  gameId,
   players,
   myRole,
   category,
@@ -19,15 +21,19 @@ export default function Results({
   const amImposter = myRole?.role === 'imposter'
   const personalWin = amImposter ? !detectivesWin : detectivesWin
 
+  // Everyone's side is public by now.
+  const mood = (id) => (imposterIds.includes(id) === detectivesWin ? 'sad' : 'happy')
+
   return (
     <div className="screen">
-      <div className={`outcome-banner ${personalWin ? 'outcome-win' : 'outcome-lose'}`}>
-        <div className="outcome-icon">{personalWin ? '🎉' : '💀'}</div>
-        <div className="outcome-title">{personalWin ? 'You Win!' : 'You Lose!'}</div>
-        <div className="outcome-subtitle">
-          {detectivesWin ? '🕵️ Detectives Win!' : '😈 Imposters Win!'}
-        </div>
-      </div>
+      <OutcomeCard
+        gameId={gameId}
+        win={personalWin}
+        icon={personalWin ? '🎉' : '💀'}
+        title={personalWin ? 'You Win!' : 'You Lose!'}
+        subtitle={detectivesWin ? '🕵️ Detectives Win!' : '😈 Imposters Win!'}
+        faces={imposterIds.map((id) => ({ id, color: colorById[id], expression: mood(id) }))}
+      />
 
       <p className="hint center-text">
         {category} — the secret word was <strong>{word}</strong>
@@ -38,7 +44,7 @@ export default function Results({
         <ul className="player-list">
           {imposterIds.map((id) => (
             <li key={id} className="player-item player-item-imposter">
-              <PlayerDot color={colorById[id]} />
+              <PlayerAvatar color={colorById[id]} seed={id} expression={mood(id)} />
               {nameById[id] ?? 'Unknown'}
             </li>
           ))}
@@ -50,7 +56,7 @@ export default function Results({
         <ul className="player-list">
           {sortedPlayers.map((p) => (
             <li key={p.id} className="player-item">
-              <PlayerDot color={p.colorHex ?? p.color} />
+              <PlayerAvatar color={p.colorHex ?? p.color} seed={p.id} expression={mood(p.id)} />
               {p.name}
               <span className="vote-count">
                 {tally[p.id] ?? 0} vote{(tally[p.id] ?? 0) === 1 ? '' : 's'}

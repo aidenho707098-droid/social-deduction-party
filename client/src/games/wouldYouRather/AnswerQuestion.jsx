@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSound } from '../../sound/SoundContext'
+import TimerBar from '../TimerBar'
 
 const OPTION_CLASSES = ['wyr-a', 'wyr-b', 'wyr-c', 'wyr-d']
 
@@ -65,12 +66,7 @@ export default function AnswerQuestion({ game, isHost, onAnswer, onReveal }) {
         Round {game.roundIndex + 1} of {game.totalRounds}
       </p>
 
-      <div className="wyr-timer">
-        <div
-          className={`wyr-timer-fill ${seconds <= 5 ? 'low' : ''}`}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
+      <TimerBar pct={pct} low={seconds <= 5} />
       <p className="hint">
         {seconds > 0 ? `${seconds}s left` : "Time's up"} · {answered}/{game.totalPlayers} locked in
       </p>

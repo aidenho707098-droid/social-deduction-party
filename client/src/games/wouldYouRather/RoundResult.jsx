@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
+import RevealCard from '../../theme/RevealCard'
+import ThemedPoints from '../../theme/ThemedPoints'
+import { AFTER_REVEAL_MS } from '../../theme/useRankSlide'
+import { useScoreSlide } from '../../theme/useScoreSlide'
 import { playerColorMap } from '../../playerColors'
-import CountUp from '../CountUp'
 
 const OPTION_CLASSES = ['wyr-a', 'wyr-b', 'wyr-c', 'wyr-d']
 
@@ -58,6 +61,7 @@ function ResultOption({ option, index, majorityTag, authors, nameById, colorById
           className={`wyr-bar-fill ${option.cls}`}
           style={{
             width: revealed ? `${option.pct}%` : '0%',
+            '--pct': revealed ? `${option.pct}%` : '0%',
             transitionDelay: `${index * 0.11}s`,
           }}
         />
@@ -71,7 +75,7 @@ function ResultOption({ option, index, majorityTag, authors, nameById, colorById
           written by{' '}
           {authors.map((pid, i) => (
             <span key={pid} className="wyr-author">
-              <PlayerDot color={colorById[pid]} className="player-cdot-inline" />
+              <InlineAvatar color={colorById[pid]} seed={pid} size={24} />
               {nameById[pid] ?? 'Unknown'}
               {i < authors.length - 1 ? ' & ' : ''}
             </span>
@@ -122,13 +126,28 @@ export default function RoundResult({ game, players, myId, isHost, onNext }) {
         : `${majorityPctRounded}% — top pick`
   }
 
+  const majority = options.find((o) => o.isMajority)
+  const board = useScoreSlide(game.scores, (id) => roundScores[id]?.total, {
+    firstRound: game.roundIndex === 0,
+    delay: AFTER_REVEAL_MS,
+  })
+
   const crowdPleaserNames = (crowdPleaserIds ?? []).map((pid) => nameById[pid] ?? 'Unknown')
 
   return (
     <div className="screen">
       <p className="wyr-round">Round {game.roundIndex + 1} results</p>
 
-      <p className="wyr-prompt">{game.question.prompt}</p>
+      <RevealCard
+        hold
+        revealKey={game.roundIndex}
+        tone="coral"
+        classic={<p className="wyr-prompt">{game.question.prompt}</p>}
+      >
+        <p>{game.question.prompt}</p>
+        <div className="preveal-big">{majority ? majority.text : tie ? "It's a tie!" : 'No answers'}</div>
+        {majority && <p>{majorityPctRounded}% picked {majority.key}</p>}
+      </RevealCard>
 
       <div className="wyr-choices">
         {options.map((o, i) => (
@@ -172,7 +191,12 @@ export default function RoundResult({ game, players, myId, isHost, onNext }) {
                 className={`wyr-board-row ${p.id === myId ? 'wyr-me' : ''}`}
               >
                 <span>
-                  <PlayerDot color={colorById[p.id]} className="player-cdot-inline" />
+                  <InlineAvatar
+                    color={colorById[p.id]}
+                    seed={p.id}
+                    expression={rs?.total > 0 ? 'happy' : 'idle'}
+                    blink
+                  />
                   {p.name}
                 </span>
                 <span
@@ -204,20 +228,21 @@ export default function RoundResult({ game, players, myId, isHost, onNext }) {
 
       <div>
         <span className="label">Leaderboard</span>
-        <div className="wyr-board">
+        <div className="wyr-board" ref={board.ref}>
           {game.scores.map((s, i) => (
             <div
               key={s.playerId}
+              data-rank-id={s.playerId}
               className={`wyr-board-row ${s.playerId === myId ? 'wyr-me' : ''}`}
             >
               <span className="wyr-board-rank">{i + 1}</span>
               <span>
-                <PlayerDot color={colorById[s.playerId]} className="player-cdot-inline" />
+                <InlineAvatar color={colorById[s.playerId]} seed={s.playerId} blink />
                 {nameById[s.playerId] ?? 'Unknown'}
               </span>
               {s.streak >= 2 && <span className="wyr-streak">🔥{s.streak}</span>}
               <span className="wyr-board-score">
-                <CountUp value={s.score} />
+                <ThemedPoints value={s.score} from={board.before(s)} delay={AFTER_REVEAL_MS} classicCounts />
               </span>
             </div>
           ))}

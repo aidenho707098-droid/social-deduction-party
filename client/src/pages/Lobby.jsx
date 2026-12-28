@@ -25,6 +25,7 @@ import PhaseSheet from '../theme/PhaseSheet'
 import { useShowRoomTheme, useTheme } from '../theme/themeContext'
 import { saveTheme } from '../theme/themes'
 import { accentHex } from '../games/gamePalette'
+import { catalogEntry } from '../games/catalog'
 
 // Server-side AI calls give up after ~25 s worst case (12 s + one retry).
 const AI_ACK_TIMEOUT_MS = 30_000
@@ -628,7 +629,7 @@ export default function Lobby() {
           actions={gameActions}
         />
       )}
-      <PhaseSheet phaseKey={stageKey(room)} color={accentHex(stageGame(room))} />
+      <PhaseSheet phaseKey={stageKey(room)} quiet={isQuietPhase(room)} color={accentHex(stageGame(room))} />
       {screen}
       {room?.chaos?.event && (
         <ChaosOverlay
@@ -663,13 +664,18 @@ export default function Lobby() {
   )
 }
 
-// What counts as a new stage for the sliding sheet: entering or leaving a
-// game, and each tournament screen. (Phases inside a game are up to it.)
+// What counts as a new stage for the sliding sheet: each phase and round of
+// a game, each tournament screen, and going to or from the lobby.
 function stageKey(room) {
   if (!room) return null
   const t = room.tournament
   if (t?.active && t.phase !== 'playing') return `tour:${t.phase}:${t.currentIndex}`
-  return room.status === 'in-game' && room.game ? `game:${room.game.id}` : 'lobby'
+  return room.status === 'in-game' && room.game ? `game:${room.game.id}:${room.game.phase}:${room.game.roundIndex ?? 0}` : 'lobby'
+}
+
+function isQuietPhase(room) {
+  const { id, phase } = room?.game ?? {}
+  return !!catalogEntry(id)?.quietPhases?.includes(phase)
 }
 
 function stageGame(room) {

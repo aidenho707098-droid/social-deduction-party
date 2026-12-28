@@ -4,6 +4,7 @@ import PersonalQuestion from './PersonalQuestion'
 import { playerColorMap } from '../../playerColors'
 import { VotedIndicator } from '../../VotedIndicator'
 import { useSound } from '../../sound/SoundContext'
+import TimerBar from '../TimerBar'
 
 export default function VoteAnswer({ game, players = [], myId, myRole, isHost, onVote, onForceReveal }) {
   const [votedId, setVotedId] = useState(null)
@@ -88,12 +89,7 @@ export default function VoteAnswer({ game, players = [], myId, myRole, isHost, o
 
   const timerBlock = (
     <>
-      <div className="wyr-timer">
-        <div
-          className={`wyr-timer-fill ${seconds <= 5 ? 'low' : ''}`}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
+      <TimerBar pct={pct} low={seconds <= 5} />
       <p className="hint">
         {timeUp ? "Time's up" : `${seconds}s left`} · {votedCount}/{denom} voted
       </p>

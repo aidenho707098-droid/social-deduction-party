@@ -6,7 +6,7 @@ import Results from './Results'
 export default function ImposterGame({ game, players, myRole, isHost, myId, actions }) {
   switch (game.phase) {
     case 'reveal':
-      return <RoleReveal myRole={myRole} isHost={isHost} onStartTurns={actions.startTurns} />
+      return <RoleReveal gameId={game.id} myRole={myRole} isHost={isHost} onStartTurns={actions.startTurns} />
 
     case 'turns':
       return (
@@ -37,6 +37,7 @@ export default function ImposterGame({ game, players, myRole, isHost, myId, acti
     case 'results':
       return (
         <Results
+          gameId={game.id}
           players={players}
           myRole={myRole}
           category={game.category}

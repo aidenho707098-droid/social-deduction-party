@@ -1,6 +1,10 @@
 import FactPrompt from './FactPrompt'
 import PersonalQuestion from './PersonalQuestion'
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
+import RevealCard from '../../theme/RevealCard'
+import ThemedPoints from '../../theme/ThemedPoints'
+import { AFTER_REVEAL_MS } from '../../theme/useRankSlide'
+import { useScoreSlide } from '../../theme/useScoreSlide'
 import { playerColorMap } from '../../playerColors'
 
 export default function RoundReveal({ game, players, myId, isHost, onNext }) {
@@ -24,26 +28,42 @@ export default function RoundReveal({ game, players, myId, isHost, onNext }) {
     return b.voterIds.length - a.voterIds.length
   })
 
+  const answerCard = (
+    <>
+      {personal ? (
+        <PersonalQuestion
+          template={prompt}
+          name={nameOf(subjectId)}
+          color={colorById[subjectId]}
+          className="fof-answer-fact fibbage-fact"
+        />
+      ) : (
+        <FactPrompt prompt={prompt} fill={answer} className="fof-answer-fact" />
+      )}
+      <div className="fof-answer-line">
+        <span className="fof-answer-check">✓</span> The real answer was{' '}
+        <strong>{answer}</strong>
+      </div>
+    </>
+  )
+
+  const board = useScoreSlide(game.scores, (id) => roundScores[id]?.gained, {
+    firstRound: game.roundIndex === 0,
+    delay: AFTER_REVEAL_MS,
+  })
+
   return (
     <div className="screen">
       <p className="wyr-round">Round {game.roundIndex + 1} results</p>
 
-      <div className="fof-answer-callout">
-        {personal ? (
-          <PersonalQuestion
-            template={prompt}
-            name={nameOf(subjectId)}
-            color={colorById[subjectId]}
-            className="fof-answer-fact fibbage-fact"
-          />
-        ) : (
-          <FactPrompt prompt={prompt} fill={answer} className="fof-answer-fact" />
-        )}
-        <div className="fof-answer-line">
-          <span className="fof-answer-check">✓</span> The real answer was{' '}
-          <strong>{answer}</strong>
-        </div>
-      </div>
+      <RevealCard
+        hold
+        revealKey={game.roundIndex}
+        tone="lilac"
+        classic={<div className="fof-answer-callout">{answerCard}</div>}
+      >
+        {answerCard}
+      </RevealCard>
 
       {/* --- Every answer, who wrote it, and who voted for it --- */}
       <div>
@@ -106,7 +126,7 @@ export default function RoundReveal({ game, players, myId, isHost, onNext }) {
       {/* --- Scoreboard: this round's points, by source, next to the total --- */}
       <div>
         <span className="label">Scores</span>
-        <div className="fof-scoreboard">
+        <div className="fof-scoreboard" ref={board.ref}>
           {game.scores.map((s, i) => {
             const rs = roundScores[s.playerId]
             const foundTruth = rs?.foundTruth
@@ -116,16 +136,24 @@ export default function RoundReveal({ game, players, myId, isHost, onNext }) {
             return (
               <div
                 key={s.playerId}
+                data-rank-id={s.playerId}
                 className={`fof-score ${s.playerId === myId ? 'fof-score-me' : ''}`}
               >
                 <div className="fof-score-head">
                   <span className="fof-score-rank">{i + 1}</span>
                   <span className="fof-score-name">
-                    <PlayerDot color={colorById[s.playerId]} className="player-cdot-inline" />
+                    <InlineAvatar
+                      color={colorById[s.playerId]}
+                      seed={s.playerId}
+                      expression={gained > 0 ? 'happy' : 'idle'}
+                      blink
+                    />
                     {nameOf(s.playerId)}
                   </span>
                   <span className="fof-score-total">
-                    <span className="fof-score-total-num">{s.score}</span>
+                    <span className="fof-score-total-num">
+                      <ThemedPoints value={s.score} from={board.before(s)} delay={AFTER_REVEAL_MS} />
+                    </span>
                     <span className="fof-score-total-label">total</span>
                   </span>
                 </div>

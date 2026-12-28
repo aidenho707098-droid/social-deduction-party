@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import WordPeek from './WordPeek'
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
 import { VotedIndicator } from '../../VotedIndicator'
 import { useSound } from '../../sound/SoundContext'
 
@@ -42,7 +42,7 @@ export default function Voting({ players, myId, myRole, votedPlayerIds, totalVot
                 disabled={disabled}
                 onClick={() => handleToggle(p.id)}
               >
-                <PlayerDot color={p.colorHex ?? p.color} className="player-cdot-inline" />
+                <InlineAvatar color={p.colorHex ?? p.color} seed={p.id} size={36} />
                 {p.name}
               </button>
             </li>

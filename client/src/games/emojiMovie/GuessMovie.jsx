@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSound } from '../../sound/SoundContext'
 import { HOST_GRACE_SECONDS } from '../timing'
+import TimerBar from '../TimerBar'
 
 const DIFFICULTY_LABEL = { easy: 'Easy', medium: 'Medium', hard: 'Hard' }
 
@@ -155,12 +156,7 @@ export default function GuessMovie({ game, isHost, onGuess, onReveal }) {
         )}
       </p>
 
-      <div className="wyr-timer">
-        <div
-          className={`wyr-timer-fill ${secondsLeft <= 5 ? 'low' : ''}`}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
+      <TimerBar pct={pct} low={secondsLeft <= 5} />
       <p className="hint">
         {timeUp ? "Time's up" : `${secondsLeft}s left`} · {game.solvedCount}/
         {game.totalPlayers} locked in

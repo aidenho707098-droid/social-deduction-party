@@ -139,7 +139,17 @@
 }
 .preveal-violet { background: var(--violet); color: #fff; box-shadow: 5px 5px 0 var(--paper-edge-violet); }
 .preveal-coral { background: var(--coral); color: var(--ink); box-shadow: 5px 5px 0 var(--paper-edge-coral); }
+.preveal-lilac { background: #dccff2; color: var(--ink); box-shadow: 5px 5px 0 #9a82db; }
 .preveal-gold { background: var(--gold); color: var(--ink); box-shadow: 5px 5px 0 #a87410; }
+/* With `hold`, what follows the card fades in once it has flipped. It stays
+   tappable, and with no animation it is simply visible. */
+.preveal-hold.preveal-playing ~ * { animation: paper-fade 240ms ease-out 950ms backwards; }
+.preveal-faces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
 .preveal-back {
   position: absolute;
   inset: 0;
@@ -235,7 +245,7 @@ html[data-theme='paper'] body {
   overflow-wrap: anywhere;
 }
 /* Names wrap; the number beside them never does. */
-[data-theme='paper'] :is(.vote-count, .wyr-board-score) {
+[data-theme='paper'] :is(.vote-count, .wyr-board-score, .turn-badge, .wyr-result-pct, .fof-score-total) {
   flex-shrink: 0;
   white-space: nowrap;
 }
@@ -340,6 +350,51 @@ html[data-theme='paper'] body {
 }
 
 [data-theme='paper'] .banner { background: #e6def5; box-shadow: var(--shadow-sm); }
+
+/* --- Bars move by sliding a full-width fill, not by changing width. --- */
+[data-theme='paper'] :is(.wyr-timer-fill, .wyr-bar-fill)[style*='--pct'] {
+  width: 100% !important;
+  transform: translateX(calc(var(--pct) - 100%));
+  transition: transform 1s linear;
+}
+[data-theme='paper'] .wyr-bar-fill[style*='--pct'] { transition: transform 700ms var(--ease-out); }
+
+/* --- Answers and results --- */
+[data-theme='paper'] :is(.wyr-choice, .wyr-result-option, .wyr-award, .fof-answer, .fof-score) {
+  border-color: transparent;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[data-theme='paper'] .wyr-choice { transition: transform var(--dur-press) ease-out; }
+[data-theme='paper'] .wyr-choice:active:not(:disabled) { box-shadow: none; }
+[data-theme='paper'] .wyr-choice-selected.wyr-a,
+[data-theme='paper'] .fibbage-option-voted { background: #e6def5; border-color: var(--violet); box-shadow: 3px 3px 0 var(--violet); }
+[data-theme='paper'] .wyr-choice-selected.wyr-b { border-color: var(--coral); box-shadow: 3px 3px 0 var(--paper-edge-coral); }
+[data-theme='paper'] .wyr-choice-selected.wyr-c { border-color: var(--gold); box-shadow: 3px 3px 0 #a87410; }
+[data-theme='paper'] .wyr-choice-selected.wyr-d { border-color: var(--dark); box-shadow: 3px 3px 0 var(--dark); }
+[data-theme='paper'] :is(.wyr-award.wyr-me, .fof-score-me, .fof-answer-true, .wyr-result-option.wyr-majority) { background: #e6def5; }
+[data-theme='paper'] :is(.wyr-badge-letter, .wyr-pick-chip, .fof-badge, .fibbage-tag) { transform: rotate(var(--tilt-a)); }
+[data-theme='paper'] :is(.wyr-b .wyr-badge-letter, .wyr-pick-chip.wyr-b) { color: var(--ink); }
+[data-theme='paper'] .wyr-pick-chip { flex-shrink: 0; }
+[data-theme='paper'] :is(.wyr-prompt, .fibbage-fact, .hint, .banner) { overflow-wrap: anywhere; }
+[data-theme='paper'] .emoji-verdict.no { color: var(--coral-ink); opacity: 1; }
+[data-theme='paper'] .emoji-solved { background: var(--violet); overflow-wrap: anywhere; }
+[data-theme='paper'] .fof-score-rank {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  color: var(--on-gold);
+  background: var(--gold);
+  border-radius: 9px 4px 9px 4px;
+  transform: rotate(var(--tilt-a));
+}
+/* A name keeps the player's colour as an underline; as text it can be too pale. */
+[data-theme='paper'] .fof-subject-name { color: inherit !important; border-bottom: 3px solid var(--who, currentColor); }
+[data-theme='paper'] .word-peek-toggle { border-style: solid; background: var(--surface); box-shadow: var(--shadow-sm); }
+[data-theme='paper'] .player-item-active { background: #e6def5; box-shadow: 3px 3px 0 var(--violet); }
+[data-theme='paper'] .player-item-imposter { box-shadow: 3px 3px 0 var(--paper-edge-coral); }
 
 /* --- Faces sitting inside a run of text --- */
 .pface-inline { margin-right: 8px; }
@@ -450,6 +505,8 @@ html[data-theme='paper'] body {
   .preveal-dim { display: none; }
   .preveal-playing .preveal-card { animation: paper-fade 200ms ease-out; }
   .preveal-playing .preveal-back { display: none; }
+  .preveal-hold.preveal-playing ~ * { animation: paper-fade 200ms ease-out; }
+  [data-theme='paper'] :is(.wyr-timer-fill, .wyr-bar-fill)[style*='--pct'] { transition: none; }
   [data-theme='paper'] .screen,
   [data-theme='paper'] :is(.banner, .tour-anim-in, .tour-anim-in-slow) { animation: paper-fade 200ms ease-out !important; }
   [data-theme='paper'] :is(.btn, .pill, .vote-btn, .stepper-btn, .tpick-card),

@@ -11,7 +11,7 @@ export default function PersonalQuestion({ template, name, color, className = ''
   return (
     <p className={className}>
       {text.slice(0, idx)}
-      <span className="fof-subject-name" style={color ? { color } : undefined}>
+      <span className="fof-subject-name" style={color ? { color, '--who': color } : undefined}>
         {name || 'them'}
       </span>
       {text.slice(idx + marker.length)}

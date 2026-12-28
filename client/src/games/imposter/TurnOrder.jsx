@@ -1,5 +1,5 @@
 import WordPeek from './WordPeek'
-import { PlayerDot } from '../../PlayerDot'
+import PlayerAvatar from '../../theme/PlayerAvatar'
 import { playerColorMap } from '../../playerColors'
 
 export default function TurnOrder({ players, turnOrder, currentTurnPlayerId, imposterCount, myId, myRole, onNextTurn }) {
@@ -27,7 +27,12 @@ export default function TurnOrder({ players, turnOrder, currentTurnPlayerId, imp
               awayIds.has(id) ? 'player-item-away' : ''
             }`}
           >
-            <PlayerDot color={colorById[id]} />
+            <PlayerAvatar
+              color={colorById[id]}
+              seed={id}
+              expression={id === currentTurnPlayerId ? 'happy' : 'waiting'}
+              blink
+            />
             {nameById[id] ?? 'Unknown'}
             {id === currentTurnPlayerId && <span className="turn-badge">Speaking</span>}
             {awayIds.has(id) && <span className="player-away-tag">disconnected</span>}

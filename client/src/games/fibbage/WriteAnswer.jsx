@@ -4,6 +4,7 @@ import PersonalQuestion from './PersonalQuestion'
 import { playerColorMap } from '../../playerColors'
 import { useSound } from '../../sound/SoundContext'
 import { HOST_GRACE_SECONDS } from '../timing'
+import TimerBar from '../TimerBar'
 
 // Free-text entry, same input treatment as Emoji Movie Guess's guess box.
 // In Personal Mode the prompt is a question about a specific player (the
@@ -122,12 +123,7 @@ export default function WriteAnswer({ game, players = [], myId, isHost, onSubmit
 
   const timerBlock = (
     <>
-      <div className="wyr-timer">
-        <div
-          className={`wyr-timer-fill ${seconds <= 5 ? 'low' : ''}`}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
+      <TimerBar pct={pct} low={seconds <= 5} />
       <p className="hint">
         {timeUp ? "Time's up" : `${seconds}s left`} · {submittedCount}/{denom} submitted
       </p>

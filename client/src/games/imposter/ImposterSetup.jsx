@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CATEGORY_NAMES, RANDOM_CATEGORY } from './words'
 import HowToPlay from '../HowToPlay'
+import PaperScene from '../../theme/PaperScene'
 import AiCustomOption from '../AiCustomOption'
 import { useOwnCategoryPicker, CustomCategorySlot } from '../OwnCategory'
 
@@ -52,6 +53,7 @@ export default function ImposterSetup({
 
   return (
     <div className="screen setup-screen">
+      <PaperScene gameId={gameId} />
       <h1 className="title">Imposter Setup</h1>
       <HowToPlay gameId={gameId} />
 

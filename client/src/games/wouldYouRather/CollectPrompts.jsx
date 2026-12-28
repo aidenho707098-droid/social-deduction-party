@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSound } from '../../sound/SoundContext'
 import LoadingDots from '../LoadingDots'
+import TimerBar from '../TimerBar'
 
 // Custom-mode "collect" phase: each player privately answers their assigned
 // open-ended prompts one at a time, ~45s each. The server paces this — it
@@ -104,12 +105,7 @@ export default function CollectPrompts({ game, myRole, isHost, onSubmitPrompt, o
         Your prompt {collect.promptNumber} of {collect.promptCount}
       </p>
 
-      <div className="wyr-timer">
-        <div
-          className={`wyr-timer-fill ${seconds <= 5 ? 'low' : ''}`}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
+      <TimerBar pct={pct} low={seconds <= 5} />
       <p className="hint">{timeUp ? "Time's up" : `${seconds}s left`}</p>
 
       <p className="wyr-prompt">{collect.prompt}</p>

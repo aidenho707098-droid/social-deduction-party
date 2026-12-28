@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSound } from '../../sound/SoundContext'
 import LoadingDots from '../LoadingDots'
+import TimerBar from '../TimerBar'
 
 // Personal-mode "truth" phase: each player, one prompt-slot at a time,
 // first PICKS one of two offered prompts (no category shown), then answers
@@ -108,9 +109,7 @@ export default function TruthPhase({ game, myRole, isHost, onChoose, onSubmit, o
         <p className="wyr-round">
           Your prompt {truth.slotNumber} of {truth.slotCount}
         </p>
-        <div className="wyr-timer">
-          <div className={`wyr-timer-fill ${seconds <= 5 ? 'low' : ''}`} style={{ width: `${pct}%` }} />
-        </div>
+        <TimerBar pct={pct} low={seconds <= 5} />
         <p className="hint">{timeUp ? "Time's up" : `${seconds}s left`}</p>
 
         <p className="wyr-prompt">Pick one to answer about yourself</p>
@@ -138,9 +137,7 @@ export default function TruthPhase({ game, myRole, isHost, onChoose, onSubmit, o
       <p className="wyr-round">
         Your prompt {truth.slotNumber} of {truth.slotCount}
       </p>
-      <div className="wyr-timer">
-        <div className={`wyr-timer-fill ${seconds <= 5 ? 'low' : ''}`} style={{ width: `${pct}%` }} />
-      </div>
+      <TimerBar pct={pct} low={seconds <= 5} />
       <p className="hint">{timeUp ? "Time's up" : `${seconds}s left`}</p>
 
       <p className="wyr-prompt">{truth.prompt}</p>

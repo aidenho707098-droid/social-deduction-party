@@ -1,4 +1,8 @@
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
+import RevealCard from '../../theme/RevealCard'
+import ThemedPoints from '../../theme/ThemedPoints'
+import { AFTER_REVEAL_MS } from '../../theme/useRankSlide'
+import { useScoreSlide } from '../../theme/useScoreSlide'
 import { playerColorMap } from '../../playerColors'
 
 const DIFFICULTY_LABEL = { easy: 'Easy', medium: 'Medium', hard: 'Hard' }
@@ -9,6 +13,11 @@ export default function RoundReveal({ game, players, myId, isHost, onNext }) {
   const { title, emojis, entries, difficulty, categoryName } = game.result
   const isLastRound = game.roundIndex + 1 >= game.totalRounds
   const solvedCount = entries.filter((e) => e.correct).length
+  const gained = Object.fromEntries(entries.map((e) => [e.playerId, e.correct ? e.points : 0]))
+  const board = useScoreSlide(game.scores, (id) => gained[id], {
+    firstRound: game.roundIndex === 0,
+    delay: AFTER_REVEAL_MS,
+  })
   const diffLabel = DIFFICULTY_LABEL[difficulty]
 
   return (
@@ -21,8 +30,20 @@ export default function RoundReveal({ game, players, myId, isHost, onNext }) {
         )}
       </p>
 
-      <div className="emoji-clue emoji-clue-sm">{emojis.join(' ')}</div>
-      <div className="emoji-answer-title">{title}</div>
+      <RevealCard
+        hold
+        revealKey={game.roundIndex}
+        tone="gold"
+        classic={
+          <>
+            <div className="emoji-clue emoji-clue-sm">{emojis.join(' ')}</div>
+            <div className="emoji-answer-title">{title}</div>
+          </>
+        }
+      >
+        <div className="emoji-clue emoji-clue-sm">{emojis.join(' ')}</div>
+        <div className="preveal-big">{title}</div>
+      </RevealCard>
       <p className="hint center-text">
         {solvedCount} of {entries.length} got it
       </p>
@@ -39,7 +60,11 @@ export default function RoundReveal({ game, players, myId, isHost, onNext }) {
                 {e.correct ? '✓' : '✗'}
               </span>
               <span>
-                <PlayerDot color={colorById[e.playerId]} className="player-cdot-inline" />
+                <InlineAvatar
+                  color={colorById[e.playerId]}
+                  seed={e.playerId}
+                  expression={e.correct ? 'happy' : 'sad'}
+                />
                 {nameById[e.playerId] ?? 'Unknown'}
               </span>
               <span className="emoji-guess-text">{e.guess ? `"${e.guess}"` : '—'}</span>
@@ -61,18 +86,21 @@ export default function RoundReveal({ game, players, myId, isHost, onNext }) {
 
       <div>
         <span className="label">Leaderboard</span>
-        <div className="wyr-board">
+        <div className="wyr-board" ref={board.ref}>
           {game.scores.map((s, i) => (
             <div
               key={s.playerId}
+              data-rank-id={s.playerId}
               className={`wyr-board-row ${s.playerId === myId ? 'wyr-me' : ''}`}
             >
               <span className="wyr-board-rank">{i + 1}</span>
               <span>
-                <PlayerDot color={colorById[s.playerId]} className="player-cdot-inline" />
+                <InlineAvatar color={colorById[s.playerId]} seed={s.playerId} blink />
                 {nameById[s.playerId] ?? 'Unknown'}
               </span>
-              <span className="wyr-board-score">{s.score}</span>
+              <span className="wyr-board-score">
+                <ThemedPoints value={s.score} from={board.before(s)} delay={AFTER_REVEAL_MS} />
+              </span>
             </div>
           ))}
         </div>

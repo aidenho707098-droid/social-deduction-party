@@ -18,6 +18,8 @@
 //   tags — filter chips (see CHIP_LABELS): at least one, at most two.
 //   scene — the game's cut-paper background motif (theme/PaperScene.jsx), shown
 //     in the Paper theme only.
+//   quietPhases — phases that start with something to watch or a running fuse,
+//     so the Paper theme's sliding sheet must not pass over them.
 //   isNew — shows the mustard NEW pill.
 
 // Echo Chain's tier names (plain data, like this file).
@@ -143,6 +145,7 @@ export const CATALOG = [
   },
   {
     id: 'hot-potato',
+    quietPhases: ['live'],
     scene: 'potato',
     name: 'Hot Potato',
     genre: 'pass it on',
@@ -154,6 +157,7 @@ export const CATALOG = [
   },
   {
     id: 'memory-imposter',
+    quietPhases: ['memorize'],
     scene: 'cards',
     // Working title: every screen reads the name from here (and the server
     // module's `name`, which server/catalog.selftest.mjs keeps in sync).
@@ -167,6 +171,7 @@ export const CATALOG = [
   },
   {
     id: 'echo-chain',
+    quietPhases: ['add', 'replay'],
     scene: 'tiles',
     name: 'Echo Chain',
     genre: 'memory showdown',
@@ -191,6 +196,7 @@ export const CATALOG = [
   },
   {
     id: 'bomb-squad',
+    quietPhases: ['live'],
     scene: 'bomb',
     // Working title: every screen reads the name from here (and the server's
     // bombSquad/config.js NAME, which server/catalog.selftest.mjs keeps in sync).

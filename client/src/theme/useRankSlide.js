@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef } from 'react'
 import { prefersReducedMotion, useTheme } from './themeContext'
 
 const SLIDE_MS = 300
-const ENTRY_DELAY_MS = 450 // let the board land (and the phase sheet pass) first
+export const ENTRY_DELAY_MS = 450 // let the board land (and the phase sheet pass) first
+export const AFTER_REVEAL_MS = 1300 // the same, on a screen that opens with a reveal card
 
 // Leaderboard rows slide past each other when the ranking changes. Put the
 // returned ref on the list; each row needs data-rank-id. `order` is the ids
@@ -13,7 +14,7 @@ const ENTRY_DELAY_MS = 450 // let the board land (and the phase sheet pass) firs
 // animated, starting from wherever each row is on screen right now. So a
 // change mid-slide carries on smoothly, and stopping early still leaves
 // every row where it belongs. Classic: no animation.
-export function useRankSlide(order, from = null) {
+export function useRankSlide(order, from = null, entryDelay = ENTRY_DELAY_MS) {
   const { isPaper } = useTheme()
   const ref = useRef(null)
   const tops = useRef(null)
@@ -47,7 +48,7 @@ export function useRankSlide(order, from = null) {
         id,
         el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], {
           duration: SLIDE_MS,
-          delay: entering ? ENTRY_DELAY_MS : 0,
+          delay: entering ? entryDelay : 0,
           fill: 'backwards',
           easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
         })
