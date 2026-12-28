@@ -21,7 +21,7 @@
 //     length, letters, the blocklist, whether the spelling changed, and
 //     whether the hint gives the word away.
 
-import { callJSON as defaultCallJSON } from "./aiShared.js";
+import { AI_CONFIG_ERRORS, callJSON as defaultCallJSON } from "./aiShared.js";
 import { CONFIG, cleanHint, gridForm, isBlocked, titleCase } from "./games/wordHeistRules.js";
 
 const { min: MIN, max: MAX } = CONFIG.word;
@@ -160,8 +160,8 @@ export function createWordChecker({
       );
       return interpret(parseReply(json), params);
     } catch (err) {
-      if (err?.code !== "no_api_key" || !warnedNoKey) {
-        if (err?.code === "no_api_key") warnedNoKey = true;
+      if (!AI_CONFIG_ERRORS.has(err?.code) || !warnedNoKey) {
+        if (AI_CONFIG_ERRORS.has(err?.code)) warnedNoKey = true;
         log(`[word-heist] check of a ${params.grid.length}-letter word failed (${err?.code ?? "?"}): ${err?.message}`);
       }
       return null;

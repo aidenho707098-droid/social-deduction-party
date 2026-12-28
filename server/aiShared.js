@@ -9,11 +9,17 @@
 
 import OpenAI from "openai";
 
-// Cheapest model in OpenAI's current lineup ($0.05 / 1M input, $0.40 / 1M
-// output as of this writing). Generating a short list is a trivial task —
-// it doesn't need a bigger model, and this app can see real party usage,
-// so per-call cost matters. If OpenAI's lineup shifts, change this line.
-export const MODEL = "gpt-5-nano";
+// THE one place the OpenAI model is configured. Cheapest small model this
+// account can use (checked against GET /v1/models, Dec 2026 — gpt-5-nano
+// was retired and now 404s with `model_not_found`). Generating a short list
+// is a trivial task, and party usage is real, so per-call cost matters.
+// OPENAI_MODEL overrides it without a code change; GET /admin/ai-health
+// reports whether it works.
+export const MODEL = process.env.OPENAI_MODEL || "gpt-5.4-nano";
+
+// Callers ask for "minimal" | "low"; gpt-5.4-class models dropped
+// "minimal" (400 `unsupported_value`) and call the fastest setting "none".
+const EFFORT_FOR_MODEL = { minimal: "none" };
 
 // Hard ceiling on how long a host waits on the loading spinner before we
 // give up and let them retry / fall back to built-in content.
@@ -41,9 +47,54 @@ export function aiContentAvailable() {
   return Boolean(process.env.OPENAI_API_KEY);
 }
 
+// Turn whatever the SDK threw into an Error with a small, stable `.code`.
+// The key is never part of the message (OpenAI doesn't echo it, and we
+// scrub anything key-shaped anyway).
+function classifyOpenAIError(err) {
+  const status = err?.status ?? err?.response?.status;
+  const apiCode = err?.code ?? err?.error?.code ?? "";
+  const msg = String(err?.message ?? "unknown error").replace(/sk-[\w-]{8,}/g, "sk-***");
+  const tag = (code, text) => {
+    const e = new Error(text);
+    e.code = code;
+    e.status = status;
+    e.apiCode = apiCode || undefined;
+    return e;
+  };
+  if (
+    err?.name === "APIConnectionTimeoutError" ||
+    err?.name === "AbortError" ||
+    /tim(ed)? ?out/i.test(msg)
+  ) {
+    return tag("timeout", "OpenAI request timed out");
+  }
+  if (status === 401 || status === 403 || apiCode === "invalid_api_key") {
+    return tag("invalid_key", `OpenAI rejected the API key (${status} ${apiCode})`);
+  }
+  if (apiCode === "insufficient_quota" || status === 402) {
+    return tag("no_credit", `OpenAI account is out of credit (${status} ${apiCode})`);
+  }
+  if (status === 429) {
+    return tag("rate_limit", `OpenAI rate limit hit (${status} ${apiCode})`);
+  }
+  if (
+    apiCode === "model_not_found" ||
+    status === 404 ||
+    (status === 400 && /model/i.test(msg) && /(does not exist|not supported|deprecated)/i.test(msg))
+  ) {
+    return tag("model_unavailable", `OpenAI model "${MODEL}" is unavailable: ${msg}`);
+  }
+  if (err?.name === "APIConnectionError" || !status) {
+    return tag("unreachable", `Couldn't connect to OpenAI: ${msg}`);
+  }
+  return tag("api_error", `OpenAI call failed (${status} ${apiCode}): ${msg}`);
+}
+
 // One JSON-mode chat completion. Returns the PARSED object, or throws an
 // Error tagged with a small, stable `.code`:
-//   "no_api_key" | "timeout" | "rate_limit" | "api_error" | "bad_response"
+//   "no_api_key" | "invalid_key" | "no_credit" | "rate_limit" |
+//   "model_unavailable" | "timeout" | "unreachable" | "api_error" |
+//   "bad_response"
 // `maxRetries` is the SDK's own retry count; a caller with its own retry
 // policy (the Alphabet Soup answer validator) passes 0 so `timeoutMs` is a
 // real ceiling rather than a per-attempt one.
@@ -59,7 +110,7 @@ export async function callJSON({
     completion = await getClient().chat.completions.create(
       {
         model: MODEL,
-        reasoning_effort: reasoningEffort,
+        reasoning_effort: EFFORT_FOR_MODEL[reasoningEffort] ?? reasoningEffort,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: system },
@@ -70,29 +121,7 @@ export async function callJSON({
     );
   } catch (err) {
     if (err?.code === "no_api_key") throw err;
-    const status = err?.status ?? err?.response?.status;
-    if (
-      err?.name === "APIConnectionTimeoutError" ||
-      err?.name === "AbortError" ||
-      /tim(ed)? ?out/i.test(err?.message ?? "")
-    ) {
-      const e = new Error("OpenAI request timed out");
-      e.code = "timeout";
-      throw e;
-    }
-    if (status === 429) {
-      const e = new Error("OpenAI rate limit / quota hit");
-      e.code = "rate_limit";
-      throw e;
-    }
-    if (status === 401 || status === 403) {
-      const e = new Error("OpenAI rejected the API key");
-      e.code = "no_api_key";
-      throw e;
-    }
-    const e = new Error(`OpenAI call failed: ${err?.message ?? "unknown error"}`);
-    e.code = "api_error";
-    throw e;
+    throw classifyOpenAIError(err);
   }
 
   const content = completion?.choices?.[0]?.message?.content ?? "";
@@ -102,6 +131,35 @@ export async function callJSON({
     const e = new Error("OpenAI returned non-JSON content");
     e.code = "bad_response";
     throw e;
+  }
+}
+
+// Codes that mean "every call will fail the same way until the server is
+// reconfigured" — answer checkers log these once rather than per answer.
+export const AI_CONFIG_ERRORS = new Set(["no_api_key", "invalid_key", "no_credit", "model_unavailable"]);
+
+// One tiny real call, for GET /admin/ai-health. Never includes the key.
+export async function checkAiHealth() {
+  const started = Date.now();
+  const base = { model: MODEL, keyLoaded: aiContentAvailable() };
+  try {
+    const json = await callJSON({
+      system: 'Reply with JSON only: {"ok": true}',
+      user: "ping",
+      timeoutMs: 10_000,
+      maxRetries: 0,
+    });
+    return { ...base, ok: json?.ok === true, code: json?.ok === true ? null : "bad_response", latencyMs: Date.now() - started };
+  } catch (err) {
+    return {
+      ...base,
+      ok: false,
+      code: err?.code ?? "api_error",
+      status: err?.status ?? null,
+      openaiCode: err?.apiCode ?? null,
+      message: hostFacingAiError(err, "built-in content"),
+      latencyMs: Date.now() - started,
+    };
   }
 }
 
@@ -163,10 +221,18 @@ export function hostFacingAiError(err, fallback = "built-in content") {
   switch (err?.code) {
     case "no_api_key":
       return `AI content isn't set up on the server right now — use ${fallback}.`;
+    case "invalid_key":
+      return `The server's OpenAI key was rejected (invalid or revoked) — the server owner needs to update it. Use ${fallback} for now.`;
+    case "no_credit":
+      return `The server's OpenAI account is out of credit — the server owner needs to add billing. Use ${fallback} for now.`;
+    case "model_unavailable":
+      return `The AI model this server uses isn't available anymore — the server owner needs to update it. Use ${fallback} for now.`;
     case "timeout":
       return `That took too long to generate. Try again, or use ${fallback}.`;
     case "rate_limit":
       return "The AI service is busy right now. Wait a moment and try again.";
+    case "unreachable":
+      return `The server couldn't reach the AI service. Try again, or use ${fallback}.`;
     case "bad_response":
       return `Couldn't build a good set for that one. Try a simpler or more common name.`;
     case "bad_name":
@@ -175,6 +241,6 @@ export function hostFacingAiError(err, fallback = "built-in content") {
       // The model judged the request unusable; the generator says why.
       return err.hostMessage ?? "Couldn't build a set for that one. Try a different name.";
     default:
-      return `Couldn't reach the AI service. Try again, or use ${fallback}.`;
+      return `The AI service returned an error. Try again, or use ${fallback}.`;
   }
 }

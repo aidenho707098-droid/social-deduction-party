@@ -23,7 +23,7 @@
 //     schema mismatch) resolves "unverified" — the CALLER decides what that
 //     means (Alphabet Soup retries once at round end, then accepts).
 
-import { callJSON as defaultCallJSON } from "./aiShared.js";
+import { AI_CONFIG_ERRORS, callJSON as defaultCallJSON } from "./aiShared.js";
 import { canonicalAnswer } from "./games/wordMatch.js";
 
 export const VALIDATION_TIMEOUT_MS = 8_000;
@@ -131,8 +131,8 @@ export function createCategoryValidator({
       return parseVerdict(json);
     } catch (err) {
       // A missing key fails every call the same way — say so once, not per answer.
-      if (err?.code !== "no_api_key" || !warnedNoKey) {
-        if (err?.code === "no_api_key") warnedNoKey = true;
+      if (!AI_CONFIG_ERRORS.has(err?.code) || !warnedNoKey) {
+        if (AI_CONFIG_ERRORS.has(err?.code)) warnedNoKey = true;
         log(`[category-validator] "${params.categoryName}" check failed (${err?.code ?? "?"}): ${err?.message}`);
       }
       return null; // unverified

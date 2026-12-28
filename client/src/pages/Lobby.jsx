@@ -22,6 +22,11 @@ import StepBadge from '../walkthrough/StepBadge'
 import { walkthroughDeferred, walkthroughKeyForGame } from '../walkthrough/keyFor'
 import { seenKeyForGame } from '../walkthrough/seen'
 
+// Server-side AI calls give up after ~25 s worst case (12 s + one retry).
+const AI_ACK_TIMEOUT_MS = 30_000
+const SERVER_UNREACHABLE =
+  "Couldn't reach the game server — check your connection and try again."
+
 export default function Lobby() {
   const { code } = useParams()
   const location = useLocation()
@@ -214,10 +219,14 @@ export default function Lobby() {
     nextTurn: () => socket.emit('imposter_next_turn', { code }),
     toggleVote: (votedForId) => socket.emit('imposter_toggle_vote', { code, votedForId }),
     // Shared by every game's "Custom Category / Theme / Topic" setup option.
+    // AI calls can take a while; past AI_ACK_TIMEOUT_MS (well over the
+    // server's own worst case) assume the server never got it / dropped.
     aiGenerateContent: (gameId, name, cb) =>
-      socket.emit('ai_generate_content', { code, gameId, name }, cb),
+      socket.timeout(AI_ACK_TIMEOUT_MS).emit('ai_generate_content', { code, gameId, name }, (err, res) =>
+        cb(err ? { error: SERVER_UNREACHABLE } : res)),
     createCategory: (gameId, name, force, cb) =>
-      socket.emit('category_create', { code, gameId, name, force }, cb),
+      socket.timeout(AI_ACK_TIMEOUT_MS).emit('category_create', { code, gameId, name, force }, (err, res) =>
+        cb(err ? { error: SERVER_UNREACHABLE, kind: 'failed' } : res)),
     wyrAnswer: (choice) => socket.emit('wyr_answer', { code, choice }),
     wyrReveal: () => socket.emit('wyr_reveal', { code }),
     wyrNextRound: () => socket.emit('wyr_next_round', { code }),

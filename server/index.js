@@ -26,6 +26,8 @@ import {
 } from "./rooms.js";
 import { getLanIp } from "./network.js";
 import { AI_GENERATORS, aiContentAvailable, hostFacingAiError, generateCustomCategory } from "./aiContent.js";
+import { checkAiHealth } from "./aiShared.js";
+import { timingSafeEqual } from "node:crypto";
 import { CATEGORIES as SOUP_BANK } from "./games/alphabetSoupBank.js";
 import { COMMON_LETTERS, categoryMapFor, resolveSelection } from "./games/categorySelection.js";
 import { sameAnswer } from "./games/wordMatch.js";
@@ -67,6 +69,22 @@ app.use(cors());
 // Simple health check — handy for confirming the server is reachable
 // from a phone's browser before you even open the React app.
 app.get("/health", (req, res) => res.json({ ok: true }));
+
+// Admin-only: does the OpenAI connection actually work right now? Makes one
+// tiny real call and reports { ok, model, keyLoaded, code, latencyMs } —
+// never the key. Locked behind ADMIN_TOKEN (sent as the `x-admin-token`
+// header); with no ADMIN_TOKEN set the route doesn't exist.
+app.get("/admin/ai-health", async (req, res) => {
+  const expected = process.env.ADMIN_TOKEN;
+  if (!expected) return res.status(404).end();
+  const given = Buffer.from(String(req.get("x-admin-token") ?? ""));
+  const want = Buffer.from(expected);
+  if (given.length !== want.length || !timingSafeEqual(given, want)) {
+    return res.status(401).json({ ok: false, error: "unauthorized" });
+  }
+  res.set("Cache-Control", "no-store");
+  res.json(await checkAiHealth());
+});
 
 // Tells the client the URL phones on the same WiFi should use to reach
 // the React app — used to build the QR code correctly even if the host
