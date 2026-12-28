@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import HowToPlay from '../HowToPlay'
+import PaperScene from '../../theme/PaperScene'
 import { catalogEntry } from '../catalog'
 import NumberStepper from '../NumberStepper'
 import { ItemFace } from './items'
@@ -68,6 +69,7 @@ export default function MemoryImposterSetup({ gameId, playerCount, saved, onStar
 
   return (
     <div className="screen setup-screen mi-setup">
+      <PaperScene gameId={gameId} />
       <h1 className="title">{GAME_NAME}</h1>
       <HowToPlay gameId={gameId} />
       <p className="hint hint-block">

@@ -8,6 +8,7 @@ import { useClock } from './useClock'
 export default function VoteOverlay({ game, myId, priv, nameById, actions }) {
   const v = game.vote
   const msLeft = useClock(v.msLeft, `vote:${game.lastPass?.seq}`)
+  const pct = `${Math.max(0, Math.min(1, msLeft / (v.voteMs ?? 5000))) * 100}%`
   const [pending, setPending] = useState(false)
   const nm = (id) => (id === myId ? 'you' : nameById[id] ?? 'someone')
   const isPasser = v.passerId === myId
@@ -31,7 +32,7 @@ export default function VoteOverlay({ game, myId, priv, nameById, actions }) {
           {isPasser ? 'The room is voting on your answer…' : 'Was that a valid answer?'}
         </h2>
         <div className="hp-vote-time" aria-hidden="true">
-          <div className="hp-vote-time-fill" style={{ width: `${Math.max(0, Math.min(1, msLeft / (v.voteMs ?? 5000))) * 100}%` }} />
+          <div className="hp-vote-time-fill" style={{ width: pct, '--pct': pct }} />
         </div>
         <p className="hp-vote-secs">{Math.ceil(msLeft / 1000)}s</p>
 

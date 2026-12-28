@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
 import { playerColorMap } from '../../playerColors'
 import { useSound } from '../../sound/SoundContext'
 import { RoundPrompt } from './LetterTile'
@@ -155,7 +155,7 @@ export default function SpokenRound({ game, players, myId, myRole, actions }) {
 
       {!amActive && sub === 'turn' && (
         <p className="hint center-text">
-          <PlayerDot color={colorById[active]} className="player-cdot-inline" />
+          <InlineAvatar color={colorById[active]} seed={active} expression="nervous" />
           <strong>{nm(active)}</strong> is answering out loud…
         </p>
       )}
@@ -249,7 +249,7 @@ function LivesBoard({ game, myId, nm, colorById }) {
               } ${pid === myId ? 'wyr-me' : ''}`}
             >
               <span className="as-lives-name">
-                <PlayerDot color={colorById[pid]} className="player-cdot-inline" />
+                <InlineAvatar color={colorById[pid]} seed={pid} expression={out ? 'sad' : pid === game.activePlayerId ? 'nervous' : 'idle'} />
                 {nm(pid)}
                 {pid === myId && ' (you)'}
               </span>

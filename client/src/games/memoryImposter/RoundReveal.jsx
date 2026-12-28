@@ -1,4 +1,7 @@
 import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
+import OutcomeCard from '../../theme/OutcomeCard'
+import { AFTER_REVEAL_MS } from '../../theme/useRankSlide'
 import { playerColorMap } from '../../playerColors'
 import Leaderboard from '../alphabetSoup/Leaderboard'
 import { SequenceStrip } from './items'
@@ -28,17 +31,30 @@ export default function RoundReveal({ game, players, myId, isHost, actions }) {
   else if (r.tie) because = 'The vote was a tie, so nobody was voted out.'
   else because = 'Nobody voted.'
 
+  const headline = r.caught ? 'Imposter caught!' : 'The Imposter got away!'
+  const who = iAmImposter ? 'You were' : `${nameById[r.imposterId] ?? 'Someone'} was`
+  const subtitle = `${who} the Imposter. ${because}`
+
   return (
     <div className="screen mi-reveal">
       <RoundLine game={game} detail={false} />
 
-      <div className={`outcome-banner ${won ? 'outcome-win' : 'outcome-lose'} mi-outcome`}>
-        <div className="outcome-title">{r.caught ? 'Imposter caught!' : 'The Imposter got away!'}</div>
-        <div className="outcome-subtitle">
-          <PlayerDot color={colorById[r.imposterId]} className="player-cdot-inline" onColor />
-          {iAmImposter ? 'You were' : `${nameById[r.imposterId] ?? 'Someone'} was`} the Imposter. {because}
-        </div>
-      </div>
+      <OutcomeCard
+        round
+        win={won}
+        title={headline}
+        subtitle={subtitle}
+        faces={[{ id: r.imposterId, color: colorById[r.imposterId], expression: r.caught ? 'sad' : 'happy' }]}
+        classic={
+          <div className={`outcome-banner ${won ? 'outcome-win' : 'outcome-lose'} mi-outcome`}>
+            <div className="outcome-title">{headline}</div>
+            <div className="outcome-subtitle">
+              <PlayerDot color={colorById[r.imposterId]} className="player-cdot-inline" onColor />
+              {who} the Imposter. {because}
+            </div>
+          </div>
+        }
+      />
 
       <div>
         <span className="label">
@@ -61,7 +77,7 @@ export default function RoundReveal({ game, players, myId, isHost, actions }) {
             >
               <span className="wyr-board-rank">{n}</span>
               <span>
-                <PlayerDot color={colorById[pid]} className="player-cdot-inline" />
+                <InlineAvatar color={colorById[pid]} seed={pid} expression={pid !== r.imposterId ? 'idle' : r.caught ? 'sad' : 'happy'} />
                 {nameById[pid] ?? 'Player'}
                 {pid === r.imposterId && <span className="mi-tag">Imposter</span>}
               </span>
@@ -71,7 +87,15 @@ export default function RoundReveal({ game, players, myId, isHost, actions }) {
         </div>
       </div>
 
-      <Leaderboard scores={game.scores} players={players} myId={myId} label="Scores" />
+      <Leaderboard
+        scores={game.scores}
+        players={players}
+        myId={myId}
+        label="Scores"
+        gained={(id) => r.points[id] ?? 0}
+        firstRound={game.roundIndex === 0}
+        delay={AFTER_REVEAL_MS}
+      />
 
       {isHost && (
         <button type="button" className="btn btn-primary" onClick={() => actions.memoryHost('next')}>

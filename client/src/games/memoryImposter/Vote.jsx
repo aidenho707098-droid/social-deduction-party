@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
 import { playerColorMap } from '../../playerColors'
 import { VotedIndicator } from '../../VotedIndicator'
 import { useSound } from '../../sound/SoundContext'
@@ -40,7 +40,7 @@ export default function Vote({ game, priv, players, myId, actions }) {
                 onClick={() => vote(p.id)}
                 aria-pressed={myVote === p.id}
               >
-                <PlayerDot color={colorById[p.id]} className="player-cdot-inline" />
+                <InlineAvatar color={colorById[p.id]} seed={p.id} size={36} />
                 {p.name}
               </button>
             </li>

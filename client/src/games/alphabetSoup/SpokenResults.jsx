@@ -1,4 +1,7 @@
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
+import PlayerAvatar from '../../theme/PlayerAvatar'
+import RevealCard from '../../theme/RevealCard'
+import { AFTER_REVEAL_MS } from '../../theme/useRankSlide'
 import { playerColorMap } from '../../playerColors'
 import { LetterTile } from './LetterTile'
 import Leaderboard from './Leaderboard'
@@ -16,6 +19,7 @@ export default function SpokenResults({ game, players, myId, isHost, actions }) 
   const colorById = playerColorMap(players)
   const rows = game.result?.rows ?? []
   const winner = rows[0]
+  const headline = `${winner?.playerId === myId ? 'You' : nameById[winner?.playerId] ?? 'Someone'} outlasted everyone!`
   const isLastRound = game.roundIndex + 1 >= game.totalRounds
 
   return (
@@ -26,9 +30,17 @@ export default function SpokenResults({ game, players, myId, isHost, actions }) 
         <span className="as-results-cat">{game.category?.name}</span>
       </div>
       {winner && (
-        <h1 className="title center-text">
-          {winner.playerId === myId ? 'You' : nameById[winner.playerId] ?? 'Someone'} outlasted everyone!
-        </h1>
+        <RevealCard
+          hold
+          revealKey={game.roundIndex}
+          tone={winner.playerId === myId ? 'gold' : 'violet'}
+          classic={<h1 className="title center-text">{headline}</h1>}
+        >
+          <div className="preveal-faces">
+            <PlayerAvatar color={colorById[winner.playerId]} seed={winner.playerId} expression="happy" size={80} />
+          </div>
+          <div className="preveal-big">{headline}</div>
+        </RevealCard>
       )}
 
       <div>
@@ -38,7 +50,7 @@ export default function SpokenResults({ game, players, myId, isHost, actions }) 
             <div key={r.playerId} className={`wyr-board-row ${r.playerId === myId ? 'wyr-me' : ''}`}>
               <span className="wyr-board-rank">{ordinal(r.placement)}</span>
               <span>
-                <PlayerDot color={colorById[r.playerId]} className="player-cdot-inline" />
+                <InlineAvatar color={colorById[r.playerId]} seed={r.playerId} expression={r === winner ? 'happy' : 'idle'} />
                 {nameById[r.playerId] ?? 'Player'}
               </span>
               <span className="wyr-plus">+{r.points}</span>
@@ -47,7 +59,14 @@ export default function SpokenResults({ game, players, myId, isHost, actions }) 
         </div>
       </div>
 
-      <Leaderboard scores={game.scores} players={players} myId={myId} />
+      <Leaderboard
+        scores={game.scores}
+        players={players}
+        myId={myId}
+        gained={(id) => rows.find((r) => r.playerId === id)?.points ?? 0}
+        firstRound={game.roundIndex === 0}
+        delay={AFTER_REVEAL_MS}
+      />
 
       {isHost ? (
         <button className="btn btn-primary" onClick={actions.alphabetSoupNextRound}>

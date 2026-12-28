@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import PlayerAvatar from '../../theme/PlayerAvatar'
 import { PotatoToken } from './Potato'
 
 const REDUCED = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')
@@ -101,9 +102,17 @@ export default function CycleStrip({
                 </span>
               )}
             </span>
-            <span className="hp-avatar" style={{ '--hp-color': colorById[pid] ?? 'var(--muted)' }}>
-              {(nameById[pid] ?? '?').trim().charAt(0).toUpperCase()}
-            </span>
+            <PlayerAvatar
+              color={colorById[pid]}
+              seed={pid}
+              className="hp-face"
+              expression={out || pid === popId ? 'sad' : isHolder ? 'nervous' : 'idle'}
+              classic={
+                <span className="hp-avatar" style={{ '--hp-color': colorById[pid] ?? 'var(--muted)' }}>
+                  {(nameById[pid] ?? '?').trim().charAt(0).toUpperCase()}
+                </span>
+              }
+            />
             <span className="hp-slot-name">{nameById[pid] ?? 'Player'}</span>
             {tag ? <span className={`hp-slot-tag ${tag === 'next' ? 'hp-slot-tag-next' : ''}`}>{tag}</span> : <span className="hp-slot-tag" />}
             {lives && (

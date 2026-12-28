@@ -1,3 +1,4 @@
+import Bar from '../TimerBar'
 import { SequenceStrip } from './items'
 import { TYPE_LABELS, seconds } from './memoryData'
 
@@ -6,9 +7,7 @@ export function TimerBar({ msLeft, total, label }) {
   const frac = total ? Math.max(0, Math.min(1, msLeft / total)) : 0
   return (
     <>
-      <div className="wyr-timer">
-        <div className={`wyr-timer-fill ${frac < 0.3 ? 'low' : ''}`} style={{ width: `${frac * 100}%` }} />
-      </div>
+      <Bar pct={frac * 100} low={frac < 0.3} />
       <p className="hint center-text mi-timer-text">
         {label ? `${label} · ` : ''}
         {Math.ceil(msLeft / 1000)}s

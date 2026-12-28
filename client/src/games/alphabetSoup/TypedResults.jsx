@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
 import { playerColorMap, resolvePlayerColor } from '../../playerColors'
 import { LetterTile } from './LetterTile'
 import Leaderboard from './Leaderboard'
@@ -118,7 +118,7 @@ export default function TypedResults({ game, players, myId, myRole, isHost, acti
                     className="as-who"
                     style={{ '--who': resolvePlayerColor(colorById[pid]) }}
                   >
-                    <PlayerDot color={colorById[pid]} />
+                    <InlineAvatar color={colorById[pid]} seed={pid} size={22} dotClassName="" />
                     {nameById[pid] ?? 'Player'}
                   </span>
                 ))}
@@ -146,7 +146,7 @@ export default function TypedResults({ game, players, myId, myRole, isHost, acti
             <div key={r.playerId} className={`wyr-board-row ${r.playerId === myId ? 'wyr-me' : ''}`}>
               <span className="as-row-who">
                 <span>
-                  <PlayerDot color={colorById[r.playerId]} className="player-cdot-inline" />
+                  <InlineAvatar color={colorById[r.playerId]} seed={r.playerId} />
                   {nameById[r.playerId] ?? 'Player'}
                 </span>
                 <span className="as-row-stats">
@@ -162,7 +162,13 @@ export default function TypedResults({ game, players, myId, myRole, isHost, acti
 
       {!reviewing && (
         <>
-          <Leaderboard scores={game.scores} players={players} myId={myId} />
+          <Leaderboard
+            scores={game.scores}
+            players={players}
+            myId={myId}
+            gained={(id) => result.rows.find((r) => r.playerId === id)?.points ?? 0}
+            firstRound={game.roundIndex === 0}
+          />
           {isHost ? (
             <button className="btn btn-primary" onClick={actions.alphabetSoupNextRound}>
               {isLastRound ? 'See Final Results' : 'Next Round'}

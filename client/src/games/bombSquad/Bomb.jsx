@@ -24,7 +24,7 @@ export function FuseReadout({ msLeft, fuse, strikes, max = 3 }) {
         </span>
       </div>
       <div className="bs-fuse-bar" aria-hidden="true">
-        <div className="bs-fuse-fill" style={{ width: `${frac * 100}%` }}>
+        <div className="bs-fuse-fill" style={{ width: `${frac * 100}%`, '--pct': `${frac * 100}%` }}>
           {fuse?.running && <span className="bs-spark" />}
         </div>
       </div>

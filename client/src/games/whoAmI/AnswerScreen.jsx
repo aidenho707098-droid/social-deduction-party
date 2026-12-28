@@ -1,4 +1,4 @@
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
 import { playerColorMap } from '../../playerColors'
 
 // Everyone else's screen while someone's active turn is running. Shows the
@@ -53,7 +53,13 @@ export default function AnswerScreen({ game, players, myId, myRole }) {
               row.hidden ? 'wai-identity-row-hidden' : ''
             }`}
           >
-            <PlayerDot color={colorById[row.playerId]} className="player-cdot-inline" />
+            <InlineAvatar
+              color={colorById[row.playerId]}
+              seed={row.playerId}
+              expression={
+                game.cappedIds?.includes(row.playerId) ? 'sad' : game.doneIds?.includes(row.playerId) ? 'happy' : 'idle'
+              }
+            />
             <span className="wai-identity-player">{nameById[row.playerId] ?? 'Unknown'}</span>
             <span className="wai-identity-value">{row.hidden ? '???' : row.identity?.name}</span>
           </div>

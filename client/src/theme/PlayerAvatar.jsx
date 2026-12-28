@@ -11,7 +11,8 @@ import { useTheme } from './themeContext'
 // visible to anyone glancing at the phone.
 //
 // `blink` is for screens with no clock running (lobby, waiting, results).
-// Extra props (onColor, title) go to the Classic dot.
+// Extra props (onColor, title) go to the Classic dot; `classic` replaces the
+// dot where Classic shows something else (an initial in a circle).
 export default function PlayerAvatar({
   color,
   seed = '',
@@ -20,10 +21,11 @@ export default function PlayerAvatar({
   className = '',
   dotClassName = '',
   blink = false,
+  classic,
   ...dotProps
 }) {
   const { isPaper } = useTheme()
-  if (!isPaper) return <PlayerDot color={color} className={dotClassName} {...dotProps} />
+  if (!isPaper) return classic ?? <PlayerDot color={color} className={dotClassName} {...dotProps} />
   return <PaperFace color={color} seed={seed} expression={expression} size={size} className={`${blink ? 'pface-blinks' : ''} ${className}`} />
 }
 

@@ -1,4 +1,6 @@
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
+import ThemedPoints from '../../theme/ThemedPoints'
+import { useScoreSlide } from '../../theme/useScoreSlide'
 import { useCountdown } from '../alphabetSoup/useCountdown'
 import { roundLabel } from './labels'
 
@@ -10,7 +12,8 @@ export default function RoundReveal({ game, myId, isHost, nameById, colorById, a
   const points = game.result?.points ?? {}
   const last = game.roundIndex + 1 >= game.totalRounds
   const nm = (id) => (id === myId ? 'You' : nameById[id] ?? 'Someone')
-  const dot = (id) => <PlayerDot color={colorById[id]} className="player-cdot-inline" />
+  const face = (id, expression) => <InlineAvatar color={colorById[id]} seed={id} expression={expression} />
+  const board = useScoreSlide(game.scores, (id) => points[id] ?? 0, { firstRound: game.roundIndex === 0 })
 
   // Your own pairings first: the word you cracked, then the word you set.
   const order = (r) => (r.solverId === myId ? 0 : r.setterId === myId ? 1 : 2)
@@ -58,11 +61,11 @@ export default function RoundReveal({ game, myId, isHost, nameById, colorById, a
               <p className="wh-pair-outcome">{outcome}</p>
               <div className="wh-pair-scores">
                 <span>
-                  {dot(r.setterId)}
+                  {face(r.setterId)}
                   {nm(r.setterId)} set it <strong>+{r.setterPoints}</strong>
                 </span>
                 <span>
-                  {dot(r.solverId)}
+                  {face(r.solverId, r.status === 'solved' ? 'happy' : r.status === 'failed' ? 'sad' : 'idle')}
                   {nm(r.solverId)} solved <strong>+{r.solverPoints}</strong>
                 </span>
               </div>
@@ -73,16 +76,16 @@ export default function RoundReveal({ game, myId, isHost, nameById, colorById, a
 
       <div>
         <span className="label">Leaderboard</span>
-        <div className="wyr-board">
+        <div className="wyr-board" ref={board.ref}>
           {game.scores.map((s, i) => (
-            <div key={s.playerId} className={`wyr-board-row ${s.playerId === myId ? 'wyr-me' : ''}`}>
+            <div key={s.playerId} data-rank-id={s.playerId} className={`wyr-board-row ${s.playerId === myId ? 'wyr-me' : ''}`}>
               <span className="wyr-board-rank">{i + 1}</span>
               <span>
-                {dot(s.playerId)}
+                {face(s.playerId)}
                 {nameById[s.playerId] ?? 'Unknown'}
               </span>
               <span className="wyr-board-score">
-                {s.score}
+                <ThemedPoints value={s.score} from={board.before(s)} />
                 {points[s.playerId] ? <span className="wh-gain"> +{points[s.playerId]}</span> : null}
               </span>
             </div>

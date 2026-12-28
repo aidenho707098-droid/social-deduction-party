@@ -12,7 +12,8 @@ import { useTheme } from './themeContext'
 //
 // `faces`: [{ id, color, expression }], public results only.
 // `round`: the same card for one round's result: no scene, no confetti.
-export default function OutcomeCard({ gameId, win, icon, title, subtitle, faces = [], round = false }) {
+// `classic`: the Classic banner, where it isn't the usual one.
+export default function OutcomeCard({ gameId, win, icon, title, subtitle, faces = [], round = false, classic }) {
   const { isPaper } = useTheme()
   return (
     <>
@@ -22,7 +23,7 @@ export default function OutcomeCard({ gameId, win, icon, title, subtitle, faces 
         hold
         tone={win ? 'gold' : 'violet'}
         classic={
-          <div className={`outcome-banner ${win ? 'outcome-win' : 'outcome-lose'}`}>
+          classic ?? <div className={`outcome-banner ${win ? 'outcome-win' : 'outcome-lose'}`}>
             <div className="outcome-icon">{icon}</div>
             <div className="outcome-title">{title}</div>
             <div className="outcome-subtitle">{subtitle}</div>

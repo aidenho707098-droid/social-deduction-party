@@ -1,6 +1,8 @@
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
 import { playerColorMap } from '../../playerColors'
-import CountUp from '../CountUp'
+import OutcomeCard from '../../theme/OutcomeCard'
+import ThemedPoints from '../../theme/ThemedPoints'
+import { AFTER_REVEAL_MS } from '../../theme/useRankSlide'
 
 const MEDALS = ['🥇', '🥈', '🥉']
 
@@ -18,11 +20,14 @@ export default function FinalStandings({ game, players, myId, isHost, onBackToLo
 
   return (
     <div className="screen">
-      <div className={`outcome-banner ${iWon ? 'outcome-win' : 'outcome-lose'}`}>
-        <div className="outcome-icon">❓</div>
-        <div className="outcome-title">{iWon ? 'You Win!' : 'Game Over'}</div>
-        <div className="outcome-subtitle">{headline}</div>
-      </div>
+      <OutcomeCard
+        gameId={game.id}
+        win={iWon}
+        icon="❓"
+        title={iWon ? 'You Win!' : 'Game Over'}
+        subtitle={headline}
+        faces={winnerIds.map((id) => ({ id, color: colorById[id] }))}
+      />
 
       <div>
         <span className="label">Final standings</span>
@@ -31,11 +36,11 @@ export default function FinalStandings({ game, players, myId, isHost, onBackToLo
             <div key={s.playerId} className={`wyr-board-row ${s.playerId === myId ? 'wyr-me' : ''}`}>
               <span className="wyr-board-rank">{MEDALS[i] ?? i + 1}</span>
               <span>
-                <PlayerDot color={colorById[s.playerId]} className="player-cdot-inline" />
+                <InlineAvatar color={colorById[s.playerId]} seed={s.playerId} expression={winnerIds.includes(s.playerId) ? 'happy' : 'idle'} blink />
                 {nameById[s.playerId] ?? 'Unknown'}
               </span>
               <span className="wyr-board-score">
-                <CountUp value={s.score} /> {s.score === 1 ? 'pt' : 'pts'}
+                <ThemedPoints value={s.score} delay={AFTER_REVEAL_MS} classicCounts /> {s.score === 1 ? 'pt' : 'pts'}
               </span>
             </div>
           ))}

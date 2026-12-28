@@ -1,3 +1,5 @@
+import RevealCard from '../../theme/RevealCard'
+
 function ordinal(n) {
   const s = ['th', 'st', 'nd', 'rd']
   const v = n % 100
@@ -9,14 +11,19 @@ function ordinal(n) {
 // AskScreen) so it keeps showing even once the turn has already moved on
 // and the active-player screen has unmounted underneath it.
 export default function RevealFlash({ name, placement }) {
+  const content = (
+    <>
+      <div className="wai-flash-icon">🎉</div>
+      <div className="wai-flash-you">You were</div>
+      <div className="wai-flash-name">{name}</div>
+      {placement && <div className="wai-flash-placement">{ordinal(placement)} place!</div>}
+    </>
+  )
   return (
     <div className="wai-flash-overlay" role="status" aria-live="polite">
-      <div className="wai-flash-card">
-        <div className="wai-flash-icon">🎉</div>
-        <div className="wai-flash-you">You were</div>
-        <div className="wai-flash-name">{name}</div>
-        {placement && <div className="wai-flash-placement">{ordinal(placement)} place!</div>}
-      </div>
+      <RevealCard tone="gold" dim={false} classic={<div className="wai-flash-card">{content}</div>}>
+        {content}
+      </RevealCard>
     </div>
   )
 }

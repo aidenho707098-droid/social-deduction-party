@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import TimerBar from '../TimerBar'
 import { useSound } from '../../sound/SoundContext'
 
 // The active player's own screen — they can't see the "?" card's answer
@@ -90,12 +91,7 @@ export default function AskScreen({ game, myRole, onAsk, onStartGuess, onGuess }
       </p>
       <h1 className="title center-text">Who are you?</h1>
 
-      <div className="wyr-timer">
-        <div
-          className={`wyr-timer-fill ${secondsLeft <= 8 ? 'low' : ''}`}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
+      <TimerBar pct={pct} low={secondsLeft <= 8} />
       <p className="hint center-text">
         {subPhase === 'guessing'
           ? timeUp

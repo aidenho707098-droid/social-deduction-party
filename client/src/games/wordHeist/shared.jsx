@@ -1,4 +1,4 @@
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
 
 // The timer ring in each player's header. Countdown Chaos hides its arc
 // and number ([data-chaos-blind] .wh-ring-*).
@@ -45,7 +45,12 @@ export function PlayerStrip({ game, myId, nameById, colorById }) {
     <ul className="wh-strip" aria-label="Players">
       {items.filter(Boolean).map(({ pid, text, tone }) => (
         <li key={pid} className={`wh-strip-item ${pid === myId ? 'wh-strip-me' : ''} ${tone ? `wh-strip-${tone}` : ''}`}>
-          <PlayerDot color={colorById[pid]} className="player-cdot-inline" />
+          <InlineAvatar
+            color={colorById[pid]}
+            seed={pid}
+            size={18}
+            expression={tone === 'done' ? 'happy' : tone === 'bad' ? 'sad' : 'waiting'}
+          />
           <span className="wh-strip-name">{pid === myId ? 'You' : nameById[pid] ?? '?'}</span>
           <span className="wh-strip-status">{text}</span>
         </li>

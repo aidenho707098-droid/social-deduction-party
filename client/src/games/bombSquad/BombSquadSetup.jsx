@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
 import { playerColorMap } from '../../playerColors'
 import HowToPlay from '../HowToPlay'
+import PaperScene from '../../theme/PaperScene'
 import { catalogEntry } from '../catalog'
 import NumberStepper from '../NumberStepper'
 import SettingRow, { SettingList } from '../SettingRow'
@@ -48,6 +49,7 @@ export default function BombSquadSetup({ gameId, playerCount, saved, onStart, on
 
   return (
     <div className="screen setup-screen bs-setup">
+      <PaperScene gameId={gameId} />
       <h1 className="title">{GAME_NAME}</h1>
       <HowToPlay gameId={gameId} />
       <p className="hint">One of you sees the bomb, the other reads the manual. Talk it down before the fuse runs out.</p>
@@ -104,7 +106,7 @@ export default function BombSquadSetup({ gameId, playerCount, saved, onStart, on
                   <span className="bs-pair-n">{g.length === 3 ? 'Trio' : `Pair ${i + 1}`}</span>
                   {g.map((id) => (
                     <span key={id} className="bs-name">
-                      <PlayerDot color={colorById[id]} className="player-cdot-inline" />
+                      <InlineAvatar color={colorById[id]} seed={id} />
                       {nameById[id]}
                     </span>
                   ))}

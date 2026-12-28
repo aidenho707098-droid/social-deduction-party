@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import HowToPlay from '../HowToPlay'
+import PaperScene from '../../theme/PaperScene'
 import { catalogEntry } from '../catalog'
 import NumberStepper from '../NumberStepper'
 import SettingRow, { SettingList } from '../SettingRow'
@@ -24,6 +25,7 @@ export default function EchoChainSetup({ gameId, playerCount, saved, onStart, on
 
   return (
     <div className="screen setup-screen ec-setup">
+      <PaperScene gameId={gameId} />
       <h1 className="title">{GAME_NAME}</h1>
       <HowToPlay gameId={gameId} />
       <p className="hint">

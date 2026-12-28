@@ -352,7 +352,7 @@ html[data-theme='paper'] body {
 [data-theme='paper'] .banner { background: #e6def5; box-shadow: var(--shadow-sm); }
 
 /* --- Bars move by sliding a full-width fill, not by changing width. --- */
-[data-theme='paper'] :is(.wyr-timer-fill, .wyr-bar-fill, .fa-ink-fill)[style*='--pct'] {
+[data-theme='paper'] :is(.wyr-timer-fill, .wyr-bar-fill, .fa-ink-fill, .hp-vote-time-fill, .bs-fuse-fill)[style*='--pct'] {
   width: 100% !important;
   transform: translateX(calc(var(--pct) - 100%));
   transition: transform 1s linear;
@@ -500,6 +500,195 @@ html[data-theme='paper'] body {
   transform: translate(-50%, -50%);
 }
 
+/* Faces on a reveal card sit on a cream cut-out, so a player whose colour is
+   the card's colour still shows. */
+[data-theme='paper'] .preveal-faces .pface {
+  padding: 4px;
+  background: #fffaf0;
+  border-radius: 14px 6px 14px 6px;
+  transform: rotate(var(--tilt-c));
+}
+[data-theme='paper'] .preveal-front .pface-inline { background: #fffaf0; border-radius: 9px 4px 9px 4px; }
+[data-theme='paper'] .preveal-faces .pface:nth-child(even) { transform: rotate(var(--tilt-a)); }
+[data-theme='paper'] .wyr-board-rank { width: auto; min-width: 30px; padding: 0 3px; white-space: nowrap; }
+[data-theme='paper'] :is(.mi-tag, .ec-row-detail, .as-progress-count, .wyr-plus) { flex-shrink: 0; white-space: nowrap; }
+/* Name then a small tag: run as text beside the face, so the tag can drop to
+   the next line without breaking. */
+[data-theme='paper'] .wyr-board-row > span:has(> .ec-row-detail, > .mi-tag) { display: block; position: relative; padding-left: 36px; }
+[data-theme='paper'] .wyr-board-row > span:has(> .ec-row-detail, > .mi-tag) > .pface-inline { position: absolute; left: 0; top: calc(50% - 14px); }
+
+/* --- Alphabet Soup (its score boards are shared by several games) --- */
+[data-theme='paper'] :is(.as-chip, .as-callout, .as-dispute, .as-card, .as-mine-item, .as-progress-chip, .as-lives-row) { border-color: transparent; }
+[data-theme='paper'] :is(.as-chip, .as-callout) { background: #e6def5; }
+[data-theme='paper'] .as-callout-coral { background: var(--coral-tint-2); }
+[data-theme='paper'] :is(.as-chip, .as-progress-chip, .as-lives-row) { box-shadow: 3px 3px 0 var(--paper-edge); overflow-wrap: anywhere; }
+[data-theme='paper'] .as-tile { background: var(--violet); box-shadow: 4px 4px 0 var(--paper-edge-violet); }
+[data-theme='paper'] .as-results-head .as-tile { transform: rotate(var(--tilt-a)); }
+[data-theme='paper'] .as-bowl { background: #f3c983; box-shadow: 0 0 0 10px var(--surface), 5px 5px 0 11px var(--paper-edge); }
+[data-theme='paper'] .as-broth { background: #f8dba3; inset: 12%; }
+[data-theme='paper'] .as-soup-tile { box-shadow: 2px 2px 0 rgba(36, 31, 51, 0.22); }
+[data-theme='paper'] .as-soup-tile::after { box-shadow: 0 0 0 3px #fff; }
+[data-theme='paper'] :is(.as-soup-lilac, .as-soup-coral) { color: var(--ink); }
+[data-theme='paper'] .as-soup-lilac { background: #c3b2ee; }
+[data-theme='paper'] .as-strip-burnt { background: #3a2c26; color: #e0b48f; opacity: 1; }
+[data-theme='paper'] .as-lives-active { border-color: var(--violet); background: #e6def5; }
+[data-theme='paper'] .as-lives-out { opacity: 1; background: #ece8f3; box-shadow: none; }
+[data-theme='paper'] .as-hearts { flex-shrink: 0; white-space: nowrap; color: var(--coral-ink); }
+/* A lost life is smaller as well as greyer, so it doesn't rely on colour. */
+[data-theme='paper'] :is(.as-heart-lost, .hp-life-lost) { display: inline-block; color: var(--muted); transform: scale(0.6); }
+[data-theme='paper'] .as-lives-out .as-hearts { color: var(--muted); }
+[data-theme='paper'] .as-mark-no { color: var(--ink); }
+[data-theme='paper'] .as-mark-pending { animation: none; }
+[data-theme='paper'] .as-badge { transform: rotate(var(--tilt-c)); }
+[data-theme='paper'] .as-dispute-btn { min-height: 44px; }
+
+/* --- Hot Potato, and Echo Chain's turn strip. The timers are the only things
+   that keep moving during a turn. --- */
+[data-theme='paper'] :is(.hp-live .hp-potato-pulse .hp-potato-svg, .hp-live .hp-spark) { animation: none; }
+[data-theme='paper'] .hp-face { width: var(--hp-av); height: var(--hp-av); border-radius: 10px 4px 10px 4px; transition: opacity var(--dur-2) ease; }
+[data-theme='paper'] .hp-slot-holder .hp-face { background: var(--coral-tint-2); box-shadow: 0 0 0 3px var(--coral); }
+[data-theme='paper'] .hp-slot-me .hp-face { outline: 2px dashed var(--violet); outline-offset: 4px; }
+[data-theme='paper'] .hp-slot-out .hp-face { opacity: 0.45; }
+[data-theme='paper'] .hp-slot-pop .hp-face { animation: hp-shake 420ms ease both; }
+[data-theme='paper'] :is(.hp-slot-lives, .hp-count) { color: var(--coral-ink); }
+[data-theme='paper'] .hp-intro-starter { text-align: center; overflow-wrap: anywhere; }
+[data-theme='paper'] .hp-boom-burst { background: var(--gold); box-shadow: inset 0 0 0 26px var(--coral); }
+[data-theme='paper'] .btn.hp-pass-btn { box-shadow: 4px 4px 0 var(--lilac); transition: transform var(--dur-press) ease-out; }
+[data-theme='paper'] .btn.hp-pass-btn:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: none; }
+[data-theme='paper'] .hp-ring-count { text-shadow: none; color: var(--ink); }
+[data-theme='paper'] :is(.hp-away-next, .hp-explode-out) { background: var(--coral-tint-2); }
+[data-theme='paper'] .hp-vote-card { box-shadow: 5px 5px 0 var(--coral); }
+[data-theme='paper'] .as-dispute-time { flex-shrink: 0; white-space: nowrap; }
+[data-theme='paper'] .as-spoken .hint > strong { margin-right: 0.3em; }
+[data-theme='paper'] :is(.hp-up, .hp-explode-title, .hp-explode-result, .hp-vote-q, .as-dispute-q, .as-dispute-done, .ec-title, .ec-miss-line) { overflow-wrap: anywhere; }
+
+/* --- Memory Imposter --- */
+[data-theme='paper'] .mi-setup-pair .stepper-btn { width: 44px; }
+@media (max-width: 400px) { [data-theme='paper'] .mi-setup-pair { grid-template-columns: 1fr; flex-direction: column; } }
+[data-theme='paper'] .mi-mine { border-color: transparent; box-shadow: var(--shadow-sm); }
+[data-theme='paper'] .mi-hint-card { box-shadow: 3px 3px 0 var(--gold); }
+[data-theme='paper'] .preveal-hold ~ .mi-strip .mi-cell { animation: none; }
+
+/* --- Echo Chain --- */
+[data-theme='paper'] .ec-face { box-shadow: 3px 3px 0 rgba(36, 31, 51, 0.2); }
+[data-theme='paper'] .ec-final-stats > div { border-color: transparent; box-shadow: var(--shadow-sm); }
+[data-theme='paper'] .ec-over { background: rgba(255, 255, 255, 0.94); backdrop-filter: none; }
+[data-theme='paper'] .ec-end { min-height: 44px; }
+
+/* --- Word Heist. The board and keyboard must fit a 320x568 screen: nothing
+   here may add height. --- */
+[data-theme='paper'] .wt-badge ~ .screen.wh-solve { padding-top: 6px; }
+[data-theme='paper'] .wh-solve { --wh-green: #3f7f3a; --wh-yellow: #86701a; --wh-grey: #5f6365; }
+[data-theme='paper'] .wh-pair { --wh-green: #3f7f3a; --wh-yellow: #86701a; }
+[data-theme='paper'] .wh-strip-item { border-color: transparent; background: #ece6f6; }
+[data-theme='paper'] .wh-strip-item .pface-inline { margin-right: 0; }
+[data-theme='paper'] .wh-strip-me { border-color: var(--violet); background: #e6def5; }
+[data-theme='paper'] .wh-prompt { border-color: transparent; box-shadow: var(--shadow-sm); transition: transform var(--dur-press) ease-out; }
+[data-theme='paper'] .wh-prompt:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
+[data-theme='paper'] .wh-prompt-on { border-color: var(--violet); background: #e6def5; }
+[data-theme='paper'] .wh-key { box-shadow: 0 2px 0 rgba(36, 31, 51, 0.22); }
+[data-theme='paper'] .wh-key:active:not(:disabled) { filter: none; transform: translateY(2px); box-shadow: none; }
+[data-theme='paper'] .wh-key:is(.wh-t-g, .wh-t-y, .wh-t-x) { color: #fff; }
+[data-theme='paper'] :is(.wh-strip-done .wh-strip-status, .wh-gain, .wh-counter-ok) { color: #2b5f27; }
+[data-theme='paper'] .wh-pair-scores strong { margin-left: 0.35em; flex-shrink: 0; white-space: nowrap; }
+[data-theme='paper'] .wh-kb-off .wh-key { opacity: 0.75; }
+[data-theme='paper'] .wh-pair { overflow-wrap: anywhere; }
+
+/* --- Who Am I? --- */
+[data-theme='paper'] .wai-mystery-card { background: var(--violet); }
+[data-theme='paper'] .wai-active-card { background: #e6def5; border-color: transparent; box-shadow: 4px 4px 0 var(--violet); overflow-wrap: anywhere; }
+[data-theme='paper'] .wai-active-label { opacity: 1; }
+[data-theme='paper'] .wai-identity-row { border-color: transparent; }
+[data-theme='paper'] .wai-identity-row-hidden { border-color: var(--border-2); opacity: 1; }
+[data-theme='paper'] :is(.wai-identity-player, .wai-identity-value) { min-width: 0; overflow-wrap: anywhere; }
+[data-theme='paper'] .wai-flash-overlay .preveal { width: 100%; max-width: 340px; }
+[data-theme='paper'] .wai-flash-you { opacity: 1; }
+/* Five things in a results row: on a phone, who you were goes underneath. */
+@media (max-width: 480px) {
+  [data-theme='paper'] .wyr-board-row:has(> .wai-reveal-identity) { flex-wrap: wrap; row-gap: 2px; }
+  [data-theme='paper'] .wyr-board-row:has(> .wai-reveal-identity) > span:nth-child(2) { flex: 1 1 50%; }
+  [data-theme='paper'] .wyr-board-row > .wai-reveal-identity { order: 4; flex: 1 1 60%; padding-left: 62px; }
+  [data-theme='paper'] .wyr-board-row > .wai-reveal-identity ~ .emoji-time { order: 5; white-space: nowrap; }
+  [data-theme='paper'] .wyr-board-row > .wai-reveal-identity ~ .emoji-guess-text { order: 3; flex: 0 0 auto; padding-left: 0; }
+}
+
+/* --- Bomb Squad. Wires and modules keep their own patterns: players describe
+   them to each other. --- */
+[data-theme='paper'] .bs-name { flex-wrap: nowrap; min-width: 0; overflow-wrap: anywhere; }
+[data-theme='paper'] .bs-name .pface-inline { margin-right: 5px; }
+[data-theme='paper'] .bs-team-line > span:not(.bs-role-tag) { display: inline-flex; align-items: center; min-width: 0; }
+[data-theme='paper'] .bs-role-tag { flex-shrink: 0; background: #e6def5; }
+[data-theme='paper'] .bs-result-paper { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+[data-theme='paper'] .bs-result-paper .bs-team-line { justify-content: center; }
+[data-theme='paper'] .bs-result-paper :is(.bs-result-why, .bs-bet-line) { color: var(--ink); }
+[data-theme='paper'] .bs-result-paper .bs-stats { color: var(--ink); }
+[data-theme='paper'] .bs-fuse-fill { background: var(--coral); }
+/* The fill slides out to the left; only the spark may poke out. */
+[data-theme='paper'] .bs-fuse-bar { clip-path: inset(-10px -10px -10px 0 round 4px); }
+[data-theme='paper'] .bs-stats dt { overflow-wrap: normal; font-size: 10px; letter-spacing: 0; }
+[data-theme='paper'] :is(.bs-sum, .bs-result-paper) .bs-team-line { column-gap: 12px; }
+[data-theme='paper'] .bs-result-paper .bs-name { text-align: left; }
+[data-theme='paper'] .bs-switch { width: 44px; }
+@media (max-width: 360px) { [data-theme='paper'] .ec-tier-name { font-size: 13px; } }
+[data-theme='paper'] .bs-spark { box-shadow: none; background: var(--gold); }
+[data-theme='paper'] .bs-strike-on { color: var(--ink); }
+[data-theme='paper'] :is(.bs-pair-row, .bs-status, .bs-manual-chip) { border-color: transparent; box-shadow: 3px 3px 0 var(--paper-edge); }
+[data-theme='paper'] .bs-light-on { box-shadow: none; }
+[data-theme='paper'] .bs-strip-lit { box-shadow: 0 0 0 3px var(--gold); }
+[data-theme='paper'] .bs-led-on { box-shadow: none; }
+[data-theme='paper'] .bs-maze-dot { box-shadow: none; }
+[data-theme='paper'] .bs-simon-on { box-shadow: 0 0 0 4px #fff; }
+[data-theme='paper'] :is(.bs-manual-chip, .bs-manual-size) { min-height: 44px; min-width: 44px; justify-content: center; }
+
+/* --- Chaos: the same stages and timing, as cut paper. No strobe, no shake,
+   nothing that keeps looping behind the announcement. --- */
+[data-theme='paper'] .chaos-takeover { background: #33204f; }
+[data-theme='paper'] .chaos-bg { background: repeating-linear-gradient(45deg, #45306a 0 60px, #33204f 60px 120px); opacity: 1; animation: none; }
+[data-theme='paper'] .chaos-takeover .chaos-bg { opacity: 1; animation: none; }
+[data-theme='paper'] .chaos-takeover .chaos-strobe { display: none; }
+[data-theme='paper'] .chaos-takeover .chaos-shakebox { animation: none; }
+[data-theme='paper'] .chaos-warn { padding: 24px 28px 28px; background: var(--gold); border-radius: var(--r-lg); box-shadow: 6px 6px 0 var(--coral); transform: rotate(var(--tilt-a)); animation: paper-chaos-warn 300ms var(--ease-out) backwards; }
+[data-theme='paper'] .chaos-warn-bang { color: var(--ink); filter: none; animation: paper-chaos-nudge 280ms ease-in-out 300ms 3 alternate; }
+[data-theme='paper'] .chaos-warn-text { color: var(--ink); letter-spacing: 2px; }
+[data-theme='paper'] .chaos-card { padding: 28px 22px; background: #fffaf0; color: var(--ink); border-radius: var(--r-lg); box-shadow: 6px 6px 0 var(--coral); overflow-wrap: anywhere; animation: paper-chaos-flip 360ms var(--ease-out) backwards; }
+[data-theme='paper'] .chaos-kicker { color: var(--coral-ink); letter-spacing: 3px; }
+[data-theme='paper'] .chaos-glyph { filter: none; animation: none; }
+[data-theme='paper'] .chaos-name { color: var(--ink); text-shadow: none; font-size: clamp(30px, 9vw, 60px); }
+[data-theme='paper'] :is(.chaos-blurb, .chaos-affected, .chaos-wager-sub, .chaos-wager .chaos-wager-q) { color: var(--ink); }
+[data-theme='paper'] .chaos-aff-line { background: var(--coral-tint-2); border-color: transparent; border-radius: var(--r-sm); }
+[data-theme='paper'] :is(.chaos-aff-swap, .chaos-aff-vs, .chaos-wager .chaos-wager-q strong, .chaos-wager-locked) { color: var(--coral-ink); }
+[data-theme='paper'] .chaos-wager-win { background: #d9efdc; }
+[data-theme='paper'] .chaos-wager-lose { background: var(--coral-tint-2); }
+[data-theme='paper'] :is(.chaos-wager-win, .chaos-wager-lose, .chaos-wager-win strong, .chaos-wager-lose strong) { color: var(--ink); }
+[data-theme='paper'] .chaos-sb-badge { flex-shrink: 0; white-space: nowrap; }
+[data-theme='paper'] .chaos-sb-delta { flex-shrink: 0; white-space: nowrap; }
+[data-theme='paper'] :is(.chaos-wager-yes, .chaos-wager-no) { min-height: 48px; padding: 14px 16px; white-space: nowrap; transition: transform var(--dur-press) ease-out; }
+[data-theme='paper'] .chaos-wager-yes { background: var(--coral); color: var(--ink); box-shadow: 4px 4px 0 var(--paper-edge-coral); }
+[data-theme='paper'] .chaos-wager-no { background: #e6def5; color: var(--ink); box-shadow: 4px 4px 0 var(--paper-edge); }
+[data-theme='paper'] :is(.chaos-wager-yes, .chaos-wager-no):active:not(:disabled) { transform: translate(4px, 4px); box-shadow: none; }
+[data-theme='paper'] .chaos-wager-timer { background: #e6def5; max-width: 100%; }
+[data-theme='paper'] .chaos-wager-timer-fill { background: var(--violet); }
+[data-theme='paper'] .chaos-bar { background: #33204f; border-color: transparent; box-shadow: 4px 4px 0 var(--coral); }
+[data-theme='paper'] .chaos-bar-btns .btn { min-height: 44px; }
+[data-theme='paper'] .chaos-guide-trigger { position: relative; }
+[data-theme='paper'] .chaos-guide-trigger::after { content: ''; position: absolute; inset: -13px; }
+[data-theme='paper'] :is(.chaos-scoreboard-label, .chaos-sb-disabled .chaos-sb-name, .chaos-sb-was) { opacity: 1; }
+[data-theme='paper'] .chaos-sb-name { min-width: 0; overflow-wrap: anywhere; }
+[data-theme='paper'] .chaos-sb-badge-disabled { background: var(--coral); color: var(--ink); }
+[data-theme='paper'] .chaos-vignette { box-shadow: inset 0 0 0 4px #9a82db; }
+[data-theme='paper'] .chaos-vignette[data-tier='warm'] { box-shadow: inset 0 0 0 6px var(--gold); }
+[data-theme='paper'] .chaos-vignette[data-tier='hot'] { box-shadow: inset 0 0 0 9px var(--coral); }
+[data-theme='paper'] .chaos-vignette[data-tier='critical'] { box-shadow: inset 0 0 0 13px var(--coral); }
+[data-theme='paper'] .chaos-slider input[type='range'] { background: #f0a58a; }
+[data-theme='paper'] .chaos-guide-item { border-color: transparent; }
+@keyframes paper-chaos-warn { from { opacity: 0; transform: rotate(-8deg) scale(1.3); } }
+@keyframes paper-chaos-nudge { to { transform: scale(1.1) rotate(4deg); } }
+@keyframes paper-chaos-flip { from { opacity: 0; transform: perspective(900px) rotateY(90deg); } }
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='paper'] :is(.chaos-warn, .chaos-card) { animation: paper-fade 200ms ease both; }
+  [data-theme='paper'] .chaos-warn-bang { animation: none; }
+}
+
 /* --- Faces sitting inside a run of text --- */
 .pface-inline { margin-right: 8px; }
 [data-theme='paper'] :has(> .pface-inline) {
@@ -611,6 +800,7 @@ html[data-theme='paper'] body {
   .preveal-playing .preveal-back { display: none; }
   .preveal-hold.preveal-playing ~ * { animation: paper-fade 200ms ease-out; }
   [data-theme='paper'] :is(.wyr-timer-fill, .wyr-bar-fill, .fa-ink-fill)[style*='--pct'],
+  [data-theme='paper'] .hp-slot-pop .hp-face { animation: none; }
   [data-theme='paper'] :is(.wv-pick, .wv-needle-glides, .wv-guess-marker) { transition: none !important; }
   [data-theme='paper'] .screen,
   [data-theme='paper'] :is(.banner, .tour-anim-in, .tour-anim-in-slow) { animation: paper-fade 200ms ease-out !important; }

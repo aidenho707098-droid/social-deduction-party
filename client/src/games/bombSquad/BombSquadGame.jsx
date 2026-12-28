@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
+import RevealCard from '../../theme/RevealCard'
+import ThemedPoints from '../../theme/ThemedPoints'
+import { useScoreSlide } from '../../theme/useScoreSlide'
 import { playerColorMap } from '../../playerColors'
 import FinalStandings from '../alphabetSoup/FinalStandings'
 import { useCountdown } from '../alphabetSoup/useCountdown'
@@ -51,20 +54,20 @@ export default function BombSquadGame({ game, players, myRole, isHost, myId, act
   return <Turn key={key} {...ctx} />
 }
 
-const Name = ({ id, nameById, colorById, myId }) => (
+const Name = ({ id, nameById, colorById, myId, expression }) => (
   <span className="bs-name">
-    <PlayerDot color={colorById[id]} className="player-cdot-inline" />
+    <InlineAvatar color={colorById[id]} seed={id} size={24} expression={expression} />
     {id === myId ? 'You' : nameById[id] ?? 'Someone'}
   </span>
 )
 
-function TeamLine({ defuserId, expertIds, nm }) {
+function TeamLine({ defuserId, expertIds, nm, expression }) {
   return (
     <div className="bs-team-line">
-      {nm(defuserId)} <span className="bs-role-tag">Defuser</span>
+      {nm(defuserId, expression)} <span className="bs-role-tag">Defuser</span>
       {expertIds.map((e) => (
         <span key={e}>
-          {nm(e)} <span className="bs-role-tag">Expert</span>
+          {nm(e, expression)} <span className="bs-role-tag">Expert</span>
         </span>
       ))}
     </div>
@@ -98,7 +101,9 @@ function Turn({ game, priv, myId, isHost, nameById, colorById, actions }) {
     return () => clearTimeout(t)
   }, [note])
 
-  const nm = (id) => <Name id={id} nameById={nameById} colorById={colorById} myId={myId} />
+  const nm = (id, expression) => (
+    <Name id={id} nameById={nameById} colorById={colorById} myId={myId} expression={expression} />
+  )
   const head = (
     <p className="wyr-round bs-round">
       Round {game.roundIndex + 1} of {game.totalRounds} ·{' '}
@@ -207,6 +212,8 @@ function Turn({ game, priv, myId, isHost, nameById, colorById, actions }) {
 
 const OUTCOME = { defused: 'Defused', exploded: 'Exploded', forfeit: 'Forfeit', live: 'Still playing', ready: 'Getting ready' }
 
+const mood = (status) => (status === 'defused' ? 'happy' : status === 'exploded' ? 'sad' : 'idle')
+
 // "together": every pair's status, and nothing else about their bombs.
 function PairStatus({ game, nm, isHost, onSkip, compact = false }) {
   return (
@@ -216,9 +223,9 @@ function PairStatus({ game, nm, isHost, onSkip, compact = false }) {
         {(game.bombs ?? []).map((b) => (
           <li key={b.groupId} className={`bs-status bs-status-${b.status}`}>
             <span className="bs-status-team">
-              {nm(b.defuserId)}
+              {nm(b.defuserId, mood(b.status))}
               {b.expertIds.map((e) => (
-                <span key={e}>{nm(e)}</span>
+                <span key={e}>{nm(e, mood(b.status))}</span>
               ))}
             </span>
             <span className="bs-status-label">{OUTCOME[b.status] ?? b.status}</span>
@@ -242,36 +249,45 @@ function ResultCard({ r, nm, myId, nameById }) {
           ? 'The fuse ran out.'
           : 'Three strikes.'
         : null
+  const body = (
+    <>
+      <p className="bs-result-title">{title}</p>
+      {why && <p className="bs-result-why">{why}</p>}
+      <TeamLine defuserId={r.defuserId} expertIds={r.expertIds} nm={nm} expression={r.outcome === 'defused' ? 'happy' : 'sad'} />
+      <dl className="bs-stats">
+        <div>
+          <dt>Time left</dt>
+          <dd>{fmtFuse(r.msLeft ?? 0)}</dd>
+        </div>
+        <div>
+          <dt>Strikes</dt>
+          <dd>{r.strikes ?? 0}</dd>
+        </div>
+        <div>
+          <dt>Modules</dt>
+          <dd>
+            {r.modulesSolved}/{r.modules}
+          </dd>
+        </div>
+        <div>
+          <dt>Points each</dt>
+          <dd>+{r.points ?? 0}</dd>
+        </div>
+      </dl>
+      {r.betWinners?.length > 0 && (
+        <p className="bs-bet-line">Called it (+1): {r.betWinners.map((id) => (id === myId ? 'You' : nameById[id])).join(', ')}</p>
+      )}
+    </>
+  )
   return (
     <>
-      <div className={`bs-result bs-result-${r.outcome}`}>
-        <p className="bs-result-title">{title}</p>
-        {why && <p className="bs-result-why">{why}</p>}
-        <TeamLine defuserId={r.defuserId} expertIds={r.expertIds} nm={nm} />
-        <dl className="bs-stats">
-          <div>
-            <dt>Time left</dt>
-            <dd>{fmtFuse(r.msLeft ?? 0)}</dd>
-          </div>
-          <div>
-            <dt>Strikes</dt>
-            <dd>{r.strikes ?? 0}</dd>
-          </div>
-          <div>
-            <dt>Modules</dt>
-            <dd>
-              {r.modulesSolved}/{r.modules}
-            </dd>
-          </div>
-          <div>
-            <dt>Points each</dt>
-            <dd>+{r.points ?? 0}</dd>
-          </div>
-        </dl>
-        {r.betWinners?.length > 0 && (
-          <p className="bs-bet-line">Called it (+1): {r.betWinners.map((id) => (id === myId ? 'You' : nameById[id])).join(', ')}</p>
-        )}
-      </div>
+      <RevealCard
+        hold
+        tone={r.outcome === 'defused' ? 'gold' : r.outcome === 'exploded' ? 'coral' : 'lilac'}
+        classic={<div className={`bs-result bs-result-${r.outcome}`}>{body}</div>}
+      >
+        <div className="bs-result-paper">{body}</div>
+      </RevealCard>
       {r.outcome === 'exploded' && (r.strikeLog?.length > 0 || r.unsolved?.length > 0) && <WhatWentWrong r={r} />}
     </>
   )
@@ -365,11 +381,22 @@ function SkipPair({ onSkip, compact = false }) {
   )
 }
 
+// What this round's bombs (and right bets) were worth to one player.
+const roundPoints = (results, id) =>
+  results.reduce(
+    (sum, r) =>
+      sum + (r.defuserId === id || r.expertIds.includes(id) ? r.points ?? 0 : 0) + (r.betWinners?.includes(id) ? 1 : 0),
+    0,
+  )
+
 // After every pair has played: the round's bombs ranked + the leaderboard.
 function Summary({ game, myId, isHost, nameById, colorById, actions }) {
   const left = useCountdown(game.msLeft ?? 0, `sum-${game.roundIndex}`, 250)
   const last = game.roundIndex + 1 >= game.totalRounds
-  const nm = (id) => <Name id={id} nameById={nameById} colorById={colorById} myId={myId} />
+  const board = useScoreSlide(game.scores, (id) => roundPoints(game.results, id), { firstRound: game.roundIndex === 0 })
+  const nm = (id, expression) => (
+    <Name id={id} nameById={nameById} colorById={colorById} myId={myId} expression={expression} />
+  )
   return (
     <div className="screen bs-screen">
       <p className="wyr-round">
@@ -383,9 +410,9 @@ function Summary({ game, myId, isHost, nameById, colorById, actions }) {
               {r.outcome === 'defused' ? 'Defused' : r.outcome === 'exploded' ? 'Boom' : 'Forfeit'}
             </span>
             <span className="bs-team-line">
-              {nm(r.defuserId)}
+              {nm(r.defuserId, mood(r.outcome))}
               {r.expertIds.map((e) => (
-                <span key={e}>{nm(e)}</span>
+                <span key={e}>{nm(e, mood(r.outcome))}</span>
               ))}
             </span>
             <span className="bs-sum-stats">
@@ -396,15 +423,17 @@ function Summary({ game, myId, isHost, nameById, colorById, actions }) {
       </ul>
       <div>
         <span className="label">Leaderboard</span>
-        <div className="wyr-board">
+        <div className="wyr-board" ref={board.ref}>
           {game.scores.map((s, i) => (
-            <div key={s.playerId} className={`wyr-board-row ${s.playerId === myId ? 'wyr-me' : ''}`}>
+            <div key={s.playerId} data-rank-id={s.playerId} className={`wyr-board-row ${s.playerId === myId ? 'wyr-me' : ''}`}>
               <span className="wyr-board-rank">{i + 1}</span>
               <span>
-                <PlayerDot color={colorById[s.playerId]} className="player-cdot-inline" />
+                <InlineAvatar color={colorById[s.playerId]} seed={s.playerId} />
                 {nameById[s.playerId] ?? 'Unknown'}
               </span>
-              <span className="wyr-board-score">{s.score}</span>
+              <span className="wyr-board-score">
+                <ThemedPoints value={s.score} from={board.before(s)} />
+              </span>
             </div>
           ))}
         </div>

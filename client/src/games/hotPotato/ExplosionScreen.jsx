@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
 import { playerColorMap } from '../../playerColors'
 import { useSound } from '../../sound/SoundContext'
 import Leaderboard from '../alphabetSoup/Leaderboard'
@@ -45,6 +45,11 @@ export default function ExplosionScreen({ game, players, myId, isHost, actions }
       : `${mine ? 'You lose' : `${who} loses`} a life: ${r.livesLeft} left.`
   }
 
+  const gained = (id) =>
+    game.mode === 'rounds'
+      ? r.playerId && r.playerId !== id ? 2 : 0
+      : game.placements?.find((p) => p.playerId === id)?.points ?? 0
+
   const nextLine = r.gameOver
     ? 'Final scores coming up…'
     : r.matchOver
@@ -77,7 +82,7 @@ export default function ExplosionScreen({ game, players, myId, isHost, actions }
               <div key={p.playerId} className={`wyr-board-row ${p.playerId === myId ? 'wyr-me' : ''}`}>
                 <span className="wyr-board-rank">{PLACE[p.place - 1] ?? `${p.place}th`}</span>
                 <span>
-                  <PlayerDot color={colorById[p.playerId]} className="player-cdot-inline" />
+                  <InlineAvatar color={colorById[p.playerId]} seed={p.playerId} expression={p.place === 1 ? 'happy' : 'idle'} />
                   {nameById[p.playerId] ?? 'Unknown'}
                 </span>
                 <span className="wyr-board-score">+{p.points}</span>
@@ -102,7 +107,14 @@ export default function ExplosionScreen({ game, players, myId, isHost, actions }
       )}
 
       {(game.mode === 'rounds' || r.matchOver) && (
-        <Leaderboard scores={game.scores} players={players} myId={myId} label={r.gameOver ? 'Final scores' : 'Scores'} />
+        <Leaderboard
+          scores={game.scores}
+          players={players}
+          myId={myId}
+          label={r.gameOver ? 'Final scores' : 'Scores'}
+          gained={gained}
+          firstRound={(game.mode === 'rounds' ? game.roundIndex : game.matchIndex) === 0}
+        />
       )}
 
       {nextLine && <p className="hint center-text">{nextLine}</p>}

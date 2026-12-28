@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
+import TimerBar from '../TimerBar'
 import { playerColorMap } from '../../playerColors'
 import { useSound } from '../../sound/SoundContext'
 import { RoundPrompt } from './LetterTile'
@@ -124,9 +125,7 @@ export default function TypedRound({ game, players, myId, myRole, actions }) {
 
       {answering ? (
         <>
-          <div className="wyr-timer">
-            <div className={`wyr-timer-fill ${secondsLeft <= 8 ? 'low' : ''}`} style={{ width: `${pct}%` }} />
-          </div>
+          <TimerBar pct={pct} low={secondsLeft <= 8} />
           <p className="hint center-text">{timeUp ? "Time's up!" : `${secondsLeft}s left`}</p>
         </>
       ) : (
@@ -200,7 +199,13 @@ export default function TypedRound({ game, players, myId, myRole, actions }) {
           <div className="as-progress">
             {others.map((p) => (
               <span key={p.playerId} className={`as-progress-chip ${p.done ? 'as-progress-done' : ''}`}>
-                <PlayerDot color={colorById[p.playerId]} />
+                <InlineAvatar
+                  color={colorById[p.playerId]}
+                  seed={p.playerId}
+                  size={24}
+                  dotClassName=""
+                  expression={p.done ? 'happy' : 'waiting'}
+                />
                 <span className="as-progress-name">{nameById[p.playerId] ?? 'Player'}</span>
                 <span className="as-progress-count">
                   {p.done && answering ? 'Done' : `${p.count}/${cap}`}

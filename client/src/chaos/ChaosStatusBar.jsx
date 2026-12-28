@@ -1,4 +1,4 @@
-import { PlayerDot } from '../PlayerDot'
+import InlineAvatar from '../theme/InlineAvatar'
 import { playerColorMap } from '../playerColors'
 import { CHAOS_ICONS } from './chaosCopy'
 import ChaosGuide from './ChaosGuide'
@@ -49,7 +49,7 @@ export default function ChaosStatusBar({ event, players = [], myId, actions }) {
                 className="btn btn-secondary btn-sm"
                 onClick={() => actions.chaosDisableTarget?.(id)}
               >
-                <PlayerDot color={colorById[id]} className="player-cdot-inline" />
+                <InlineAvatar color={colorById[id]} seed={id} />
                 {nm(id)}
               </button>
             ))}
@@ -76,7 +76,7 @@ export default function ChaosStatusBar({ event, players = [], myId, actions }) {
               key={r.playerId}
               className={`chaos-scoreboard-row ${r.disabled ? 'chaos-sb-disabled' : ''}`}
             >
-              <PlayerDot color={colorById[r.playerId]} className="player-cdot-inline" />
+              <InlineAvatar color={colorById[r.playerId]} seed={r.playerId} size={24} />
               <span className="chaos-sb-name">{nm(r.playerId)}</span>
               {r.disabled && (
                 <span className="chaos-sb-badge chaos-sb-badge-disabled">🚫 DISABLED</span>

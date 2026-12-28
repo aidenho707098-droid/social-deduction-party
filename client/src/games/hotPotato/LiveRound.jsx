@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { playerColorMap } from '../../playerColors'
 import { CategoryChip } from '../alphabetSoup/LetterTile'
+import InlineAvatar from '../../theme/InlineAvatar'
+import TimerBar from '../TimerBar'
 import CycleStrip from './CycleStrip'
 import { Potato } from './Potato'
 import VoteOverlay from './VoteOverlay'
@@ -206,7 +208,13 @@ export default function LiveRound({ game, players, myId, myRole, actions }) {
         <>
           <div className="hp-head">
             <h1 className="hp-up">
-              <span className="hp-up-dot" style={{ background: colorById[holderId] }} />
+              <InlineAvatar
+                color={colorById[holderId]}
+                seed={holderId}
+                size={40}
+                expression="nervous"
+                classic={<span className="hp-up-dot" style={{ background: colorById[holderId] }} />}
+              />
               {nameById[holderId] ?? 'Someone'} is up
             </h1>
             <CategoryChip name={game.category?.name} />
@@ -222,9 +230,7 @@ export default function LiveRound({ game, players, myId, myRole, actions }) {
 
           {!hidden && totalMs ? (
             <>
-              <div className="wyr-timer hp-bar">
-                <div className={`wyr-timer-fill ${frac < 0.3 ? 'low' : ''}`} style={{ width: `${frac * 100}%` }} />
-              </div>
+              <TimerBar className="hp-bar" pct={frac * 100} low={frac < 0.3} />
               <p className="hp-caption">{caption}</p>
             </>
           ) : (

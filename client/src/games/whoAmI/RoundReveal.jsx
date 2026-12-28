@@ -1,4 +1,6 @@
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
+import ThemedPoints from '../../theme/ThemedPoints'
+import { useScoreSlide } from '../../theme/useScoreSlide'
 import { playerColorMap } from '../../playerColors'
 
 function ordinal(n) {
@@ -11,6 +13,9 @@ export default function RoundReveal({ game, players, myId, isHost, onNext }) {
   const nameById = Object.fromEntries(players.map((p) => [p.id, p.name]))
   const colorById = playerColorMap(players)
   const rows = game.result?.rows ?? []
+  const board = useScoreSlide(game.scores, (id) => rows.find((r) => r.playerId === id)?.points ?? 0, {
+    firstRound: game.roundIndex === 0,
+  })
   const isLastRound = game.roundIndex + 1 >= game.totalRounds
   const solvedCount = rows.filter((r) => r.correct).length
 
@@ -34,7 +39,7 @@ export default function RoundReveal({ game, players, myId, isHost, onNext }) {
                 {r.correct ? '✓' : r.capped ? '🏳️' : '—'}
               </span>
               <span>
-                <PlayerDot color={colorById[r.playerId]} className="player-cdot-inline" />
+                <InlineAvatar color={colorById[r.playerId]} seed={r.playerId} expression={r.correct ? 'happy' : 'sad'} blink />
                 {nameById[r.playerId] ?? 'Unknown'}
               </span>
               <span className="wai-reveal-identity">{r.identity?.name ?? 'Unknown'}</span>
@@ -54,18 +59,21 @@ export default function RoundReveal({ game, players, myId, isHost, onNext }) {
 
       <div>
         <span className="label">Leaderboard</span>
-        <div className="wyr-board">
+        <div className="wyr-board" ref={board.ref}>
           {game.scores.map((s, i) => (
             <div
               key={s.playerId}
+              data-rank-id={s.playerId}
               className={`wyr-board-row ${s.playerId === myId ? 'wyr-me' : ''}`}
             >
               <span className="wyr-board-rank">{i + 1}</span>
               <span>
-                <PlayerDot color={colorById[s.playerId]} className="player-cdot-inline" />
+                <InlineAvatar color={colorById[s.playerId]} seed={s.playerId} blink />
                 {nameById[s.playerId] ?? 'Unknown'}
               </span>
-              <span className="wyr-board-score">{s.score}</span>
+              <span className="wyr-board-score">
+                <ThemedPoints value={s.score} from={board.before(s)} />
+              </span>
             </div>
           ))}
         </div>

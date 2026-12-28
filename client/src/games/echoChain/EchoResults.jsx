@@ -1,6 +1,8 @@
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
+import OutcomeCard from '../../theme/OutcomeCard'
 import { playerColorMap } from '../../playerColors'
-import CountUp from '../CountUp'
+import ThemedPoints from '../../theme/ThemedPoints'
+import { AFTER_REVEAL_MS } from '../../theme/useRankSlide'
 import { GameIcon } from '../gameStyle'
 import { tierMeta, tierOf } from './tiers'
 
@@ -37,15 +39,14 @@ export default function EchoResults({ game, players, myId, isHost, onBackToLobby
 
   return (
     <div className="screen ec-results">
-      <div className={`outcome-banner ${iWon ? 'outcome-win' : 'outcome-lose'}`}>
-        <div className="outcome-icon">
-          <span className="ec-final-icon">
-            <GameIcon id="echo-chain" />
-          </span>
-        </div>
-        <div className="outcome-title">{iWon ? 'You Win!' : 'Game Over'}</div>
-        <div className="outcome-subtitle">{headline}</div>
-      </div>
+      <OutcomeCard
+        gameId={game.id}
+        win={iWon}
+        icon={<span className="ec-final-icon"><GameIcon id="echo-chain" /></span>}
+        title={iWon ? 'You Win!' : 'Game Over'}
+        subtitle={headline}
+        faces={winnerIds.map((id) => ({ id, color: colorById[id] }))}
+      />
 
       <div className="ec-final-stats">
         <div>
@@ -69,12 +70,17 @@ export default function EchoResults({ game, players, myId, isHost, onBackToLobby
             <div key={row.playerId} className={`wyr-board-row ${row.playerId === myId ? 'wyr-me' : ''}`}>
               <span className="wyr-board-rank">{row.place}</span>
               <span>
-                <PlayerDot color={colorById[row.playerId]} className="player-cdot-inline" />
+                <InlineAvatar
+                  color={colorById[row.playerId]}
+                  seed={row.playerId}
+                  expression={winnerIds.includes(row.playerId) ? 'happy' : 'idle'}
+                  blink
+                />
                 {nameById[row.playerId] ?? 'Unknown'}
                 <span className="ec-row-detail">{detail(row)}</span>
               </span>
               <span className="wyr-board-score">
-                <CountUp value={row.score} /> {row.score === 1 ? 'pt' : 'pts'}
+                <ThemedPoints value={row.score} delay={AFTER_REVEAL_MS} classicCounts /> {row.score === 1 ? 'pt' : 'pts'}
               </span>
             </div>
           ))}
