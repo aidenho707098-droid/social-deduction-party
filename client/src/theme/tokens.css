@@ -1,0 +1,104 @@
+/* ============================================================
+   Theme tokens
+   ------------------------------------------------------------
+   The palette, fonts and corner radii are SHARED and stay in
+   index.css. Everything a theme may change is a token here, once
+   per theme: shadows, press feedback, tilts, durations and which
+   animation a moment uses. Rules elsewhere read the tokens, so a
+   screen never needs to know which theme is on.
+
+   The theme is an attribute (data-theme) set on <html> by
+   ThemeProvider. It also works on any element, which is how a
+   small preview of one theme can sit inside a page using the other.
+
+   Adding a token: give it a value in BOTH blocks.
+   ============================================================ */
+
+:root,
+[data-theme='classic'] {
+  /* --- Shadows: soft plum --- */
+  --shadow-sm: 0 2px 10px rgba(36, 31, 51, 0.06);
+  --shadow-md: 0 10px 28px rgba(36, 31, 51, 0.10);
+  --shadow-lg: 0 24px 60px rgba(36, 31, 51, 0.20);
+  --shadow-btn-primary: 0 8px 20px rgba(91, 62, 153, 0.26);
+  --shadow-btn-start: 0 12px 30px rgba(255, 122, 80, 0.38);
+  --shadow-dark-btn: 0 12px 28px rgba(36, 31, 51, 0.28);
+  --shadow-solved: 0 12px 28px rgba(91, 62, 153, 0.32);
+  --shadow-chip-coral: 0 3px 10px rgba(255, 122, 80, 0.32);
+  --shadow-chip-coral-lg: 0 4px 14px rgba(255, 122, 80, 0.4);
+  --shadow-toast-coral: 0 8px 20px rgba(255, 122, 80, 0.4);
+  --shadow-chaos-yes: 0 6px 18px rgba(255, 45, 85, 0.5);
+
+  /* --- Motion --- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --dur-1: 130ms;
+  --dur-2: 220ms;
+  --dur-3: 320ms;
+  --dur-press: 60ms;
+
+  /* --- Animation variants --- */
+  --anim-screen: screen-in var(--dur-3) var(--ease-out) both;
+  --anim-row: row-in var(--dur-3) var(--ease-out) both;
+  --anim-banner: row-in var(--dur-2) var(--ease-out) both;
+  --anim-result: result-pop 360ms var(--ease-bounce) both;
+
+  /* --- Press feedback --- */
+  --press-btn: scale(0.98);
+  --press-tile: scale(0.97);
+
+  /* --- Tilts (stickers, badges and tiles only) --- */
+  --tilt-a: 0deg;
+  --tilt-b: 0deg;
+  --tilt-c: 0deg;
+}
+
+/* The doubled selector outranks index.css's :root, for shared tokens Paper changes. */
+[data-theme='paper'][data-theme] {
+  /* The one shared-palette exception: secondary text one step darker, to
+     reach 4.5:1 on the page and on white (the shared shade is 3.4:1). */
+  --muted: #675b8c;
+
+  /* --- Shadows: solid, offset, no blur --- */
+  --paper-offset: 4px;
+  --paper-edge: #cfc3e6;
+  --paper-edge-violet: #2f2059;
+  --paper-edge-coral: #b8461f;
+  --shadow-sm: 3px 3px 0 var(--paper-edge);
+  --shadow-md: 4px 4px 0 var(--paper-edge);
+  --shadow-lg: 5px 5px 0 var(--paper-edge);
+  --shadow-btn-primary: 4px 4px 0 var(--paper-edge-violet);
+  --shadow-btn-start: 4px 4px 0 var(--paper-edge-coral);
+  --shadow-dark-btn: 4px 4px 0 var(--paper-edge);
+  --shadow-solved: 4px 4px 0 var(--paper-edge-violet);
+  --shadow-chip-coral: 2px 2px 0 var(--paper-edge-coral);
+  --shadow-chip-coral-lg: 3px 3px 0 var(--paper-edge-coral);
+  --shadow-toast-coral: 4px 4px 0 var(--paper-edge-coral);
+  --shadow-chaos-yes: 4px 4px 0 #7d0f2a;
+
+  /* --- Motion --- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 280ms;
+  --dur-press: 100ms;
+  --dur-sheet: 300ms;
+  --dur-reveal: 1250ms;
+
+  /* --- Animation variants. The page fades under the passing sheet instead
+     of rising, and nothing scales: paper slides, tilts and flips. --- */
+  --anim-screen: paper-fade var(--dur-2) ease-out both;
+  --anim-row: paper-drop var(--dur-3) var(--ease-out) both;
+  --anim-banner: paper-drop var(--dur-2) var(--ease-out) both;
+  --anim-result: paper-drop var(--dur-3) var(--ease-out) both;
+
+  /* --- Press feedback: into the shadow --- */
+  --press-btn: translate(var(--paper-offset), var(--paper-offset));
+  --press-tile: translate(3px, 3px);
+
+  /* --- Tilts --- */
+  --tilt-a: -2deg;
+  --tilt-b: 1.5deg;
+  --tilt-c: 3deg;
+}

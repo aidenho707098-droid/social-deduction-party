@@ -1,0 +1,363 @@
+/* ============================================================
+   Paper theme
+   ------------------------------------------------------------
+   Part 1: the shared pieces (faces, reveal card, sheet, scenes,
+           theme picker). Their markup only exists in Paper,
+           except the picker, which shows in both.
+   Part 2: how the app's shared classes look in Paper. Anything a
+           token can express lives in tokens.css instead.
+
+   Only transform and opacity are ever animated here.
+   ============================================================ */
+
+@keyframes paper-fade {
+  from { opacity: 0; }
+}
+@keyframes paper-drop {
+  from { opacity: 0; transform: translateY(-8px); }
+}
+
+/* ---------- 1. Faces ---------- */
+.pface {
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+  overflow: visible;
+}
+.pface-shadow { fill: var(--paper-edge, #cfc3e6); }
+.pface-topper { filter: brightness(0.82); }
+.pface-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pface-idle .pface-eyes,
+.pface-waiting .pface-eyes {
+  animation: pface-blink 5.2s linear var(--blink-delay, 0ms) infinite;
+}
+@keyframes pface-blink {
+  0%, 95%, 100% { transform: scaleY(1); }
+  97.5% { transform: scaleY(0.08); }
+}
+/* No looping motion while people are answering against a clock. */
+[data-timed='true'] .pface-eyes { animation: none; }
+
+/* ---------- 1. Scenes ---------- */
+.pscene {
+  display: block;
+  width: 100%;
+  height: 112px;
+  flex-shrink: 0;
+  border-radius: var(--r-lg);
+}
+
+/* ---------- 1. Phase sheet ---------- */
+.psheet {
+  position: fixed;
+  inset: 0;
+  z-index: 1150;
+  overflow: hidden;
+  pointer-events: none;
+}
+.psheet > div {
+  position: absolute;
+  inset: 0 -8%;
+  transform: translateX(-120%);
+  clip-path: polygon(3% 0, 100% 0, 97% 14%, 100% 30%, 96% 47%, 99% 63%, 97% 81%, 100% 100%, 0 100%, 4% 84%, 1% 66%, 4% 50%, 0 33%, 3% 17%);
+  animation: psheet-slide var(--dur-sheet, 300ms) linear;
+}
+.psheet-top { background: var(--sheet); }
+.psheet-under {
+  background: #fffaf0;
+  animation-delay: 40ms !important;
+}
+@keyframes psheet-slide {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(120%); }
+}
+
+/* ---------- 1. Reveal card ---------- */
+.preveal {
+  position: relative;
+  width: 100%;
+}
+/* The perspective is inside each transform, not on .preveal: there it would
+   shrink the fixed dimming layer to the card's own box. */
+.preveal-playing { z-index: 60; }
+.preveal-dim {
+  position: fixed;
+  inset: 0;
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  animation: preveal-dim var(--dur-reveal, 1250ms) linear;
+}
+@keyframes preveal-dim {
+  0% { opacity: 0; }
+  16%, 76% { opacity: 0.6; }
+  100% { opacity: 0; }
+}
+.preveal-card {
+  position: relative;
+  transform-style: preserve-3d;
+}
+.preveal-waiting .preveal-card { transform: perspective(1100px) rotateY(180deg); }
+.preveal-playing .preveal-card {
+  animation: preveal-flip var(--dur-reveal, 1250ms) both;
+}
+/* Dim (200ms), hold (300ms), flip (400ms), settle. */
+@keyframes preveal-flip {
+  0%, 40% { transform: perspective(1100px) rotateY(180deg); animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+  72%, 100% { transform: perspective(1100px) rotateY(0); }
+}
+.preveal-front,
+.preveal-back {
+  border-radius: var(--r-lg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.preveal-front {
+  min-height: 220px;
+  padding: 32px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.preveal-front h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 23px;
+  line-height: 1.2;
+}
+.preveal-front p { margin: 0; }
+.preveal-big {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.12;
+}
+.preveal-violet { background: var(--violet); color: #fff; box-shadow: 5px 5px 0 var(--paper-edge-violet); }
+.preveal-coral { background: var(--coral); color: var(--ink); box-shadow: 5px 5px 0 var(--paper-edge-coral); }
+.preveal-gold { background: var(--gold); color: var(--ink); box-shadow: 5px 5px 0 #a87410; }
+.preveal-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  background: #fffaf0;
+  color: var(--ink);
+  box-shadow: -5px 5px 0 var(--paper-edge);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.preveal-mark {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  font: 700 44px/1 var(--font-display);
+  color: var(--on-gold);
+  background: var(--gold);
+  border-radius: var(--r-md);
+  transform: rotate(var(--tilt-a));
+}
+
+/* ---------- 1. Visual style picker (both themes) ---------- */
+.tpick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.tpick-card {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--border-2);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.tpick-card:nth-child(even) { border-radius: var(--r-sm-alt); }
+.tpick-on { border-color: var(--violet); background: #efebf5; }
+.tpick-name { font: 700 15px/1.3 var(--font-display); }
+.tpick-blurb { font-size: 12.5px; line-height: 1.35; color: #675b8c; }
+.tpick-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px;
+  margin-bottom: 5px;
+  background: var(--bg);
+  border-radius: 8px;
+}
+.tpick-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  padding: 0 7px;
+  background: #fff;
+  border-radius: 7px 3px 7px 3px;
+  box-shadow: var(--shadow-sm);
+}
+.tpick-row i { height: 5px; flex: 1; border-radius: 3px; background: var(--border-2); }
+.tpick-btn { height: 16px; background: var(--coral); border-radius: 7px 3px 7px 3px; box-shadow: var(--shadow-btn-start); }
+.tpick-mini[data-theme='paper'] .tpick-row,
+.tpick-mini[data-theme='paper'] .tpick-btn { box-shadow: 2px 2px 0 var(--paper-edge); }
+.tpick-mini[data-theme='paper'] .tpick-btn { box-shadow: 2px 2px 0 var(--paper-edge-coral); }
+
+/* ============================================================
+   2. The app's shared classes, in Paper
+   ============================================================ */
+
+/* Grain: the page ground only, never cards. A small static tile. */
+html[data-theme='paper'] body {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .24 0 0 0 0 .6 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.22'/%3E%3C/svg%3E");
+}
+
+/* Cards: flat paper, no hairline. The border stays (transparent) so nothing
+   shifts by a pixel between themes. */
+[data-theme='paper'] :is(.room-code, .qr-wrap, .player-item, .wyr-board-row) {
+  border-color: transparent;
+  background-clip: border-box;
+}
+[data-theme='paper'] :is(.player-item, .wyr-board-row, .vote-btn) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Names wrap; the number beside them never does. */
+[data-theme='paper'] :is(.vote-count, .wyr-board-score) {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+[data-theme='paper'] .wyr-board-row.wyr-me { background: #e6def5; }
+[data-theme='paper'] .player-item:has(> .pface),
+[data-theme='paper'] .wyr-board-row:has(.pface) {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+/* --- Main buttons. The shadow is its own layer (::before) and the face
+   another (::after), so on press the button moves while its shadow stays
+   put, using transform alone. --- */
+[data-theme='paper'] :is(.btn-primary, .btn-secondary, .btn-start) {
+  position: relative;
+  isolation: isolate;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  transition: transform var(--dur-press) ease-out;
+}
+[data-theme='paper'] :is(.btn-primary, .btn-secondary, .btn-start)::before,
+[data-theme='paper'] :is(.btn-primary, .btn-secondary, .btn-start)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+[data-theme='paper'] .btn-secondary::before,
+[data-theme='paper'] .btn-secondary::after { inset: -2px; }
+[data-theme='paper'] :is(.btn-primary, .btn-secondary, .btn-start)::before {
+  z-index: -2;
+  background: var(--btn-edge);
+  transform: translate(var(--paper-offset), var(--paper-offset));
+  transition: transform var(--dur-press) ease-out;
+}
+[data-theme='paper'] :is(.btn-primary, .btn-secondary, .btn-start)::after {
+  z-index: -1;
+  background: var(--btn-face);
+}
+[data-theme='paper'] .btn-primary { --btn-face: var(--violet); --btn-edge: var(--paper-edge-violet); }
+[data-theme='paper'] .btn-primary:hover:not(:disabled) { --btn-face: var(--violet-ink); background: none; }
+[data-theme='paper'] .btn-start { --btn-face: var(--coral); --btn-edge: var(--paper-edge-coral); }
+[data-theme='paper'] .btn-start:hover:not(:disabled) { --btn-face: #ff6a3c; background: none; }
+[data-theme='paper'] .btn-secondary { --btn-face: var(--surface); --btn-edge: var(--paper-edge); }
+[data-theme='paper'] .btn-secondary:hover:not(:disabled) { --btn-face: #efebf5; background: none; }
+[data-theme='paper'] :is(.btn-primary, .btn-secondary, .btn-start):active:not(:disabled)::before {
+  transform: none;
+}
+[data-theme='paper'] .btn:disabled:active { transform: none; }
+
+/* --- Smaller tap targets move into their shadow too. --- */
+[data-theme='paper'] :is(.pill, .vote-btn, .stepper-btn, .tpick-card) {
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur-press) ease-out;
+}
+[data-theme='paper'] :is(.pill, .vote-btn, .stepper-btn, .tpick-card):active:not(:disabled) {
+  transform: var(--press-tile);
+  box-shadow: none;
+}
+[data-theme='paper'] .vote-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 7px 14px;
+  font-family: var(--font-body);
+  border-color: transparent;
+}
+[data-theme='paper'] .vote-btn-selected {
+  background: #e6def5;
+  border-color: var(--violet);
+  box-shadow: 3px 3px 0 var(--violet);
+}
+[data-theme='paper'] .btn-text { min-height: 44px; }
+
+/* --- Stickers and badges: slightly tilted. --- */
+[data-theme='paper'] .voted-chip {
+  border-color: transparent;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  box-shadow: 2px 2px 0 var(--paper-edge);
+  transform: rotate(-1deg);
+}
+[data-theme='paper'] .voted-chip:nth-child(even) { transform: rotate(1deg); }
+[data-theme='paper'] .voted-chip-done { background: #e6def5; }
+[data-theme='paper'] .wyr-board-rank {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  color: var(--on-gold);
+  background: var(--gold);
+  border-radius: 9px 4px 9px 4px;
+  transform: rotate(var(--tilt-a));
+}
+[data-theme='paper'] .wyr-board-row:nth-child(even) .wyr-board-rank {
+  color: var(--violet-ink);
+  background: #dccff2;
+  transform: rotate(var(--tilt-b));
+}
+
+[data-theme='paper'] .banner { background: #e6def5; box-shadow: var(--shadow-sm); }
+
+/* --- Confetti: cut scraps. --- */
+[data-theme='paper'] .confetti-bit { clip-path: polygon(8% 0, 100% 14%, 88% 100%, 0 82%); }
+[data-theme='paper'] .confetti-bit:nth-child(3n) { clip-path: polygon(50% 0, 100% 100%, 0 78%); }
+
+/* ============================================================
+   Reduced motion: simple fades, no slides, flips, blinks or confetti.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .psheet { display: none; }
+  .pface-eyes { animation: none !important; }
+  .preveal-dim { display: none; }
+  .preveal-playing .preveal-card { animation: paper-fade 200ms ease-out; }
+  .preveal-playing .preveal-back { display: none; }
+  [data-theme='paper'] .screen,
+  [data-theme='paper'] .banner { animation: paper-fade 200ms ease-out !important; }
+  [data-theme='paper'] :is(.btn, .pill, .vote-btn, .stepper-btn, .tpick-card),
+  [data-theme='paper'] .btn::before { transition: none !important; }
+}

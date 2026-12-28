@@ -1,0 +1,32 @@
+/* /style-preview only: its own controls, not part of either theme. */
+.sprev-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1160;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 48px;
+  background: #241f33;
+}
+.sprev-switch,
+.sprev-tabs { display: flex; justify-content: center; gap: 4px; }
+.sprev-tabs { margin: 0 -40px; }
+.sprev-bar button {
+  min-height: 44px;
+  padding: 0 11px;
+  font: 600 14px/1 var(--font-body);
+  color: #e8e1f4;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.sprev-switch button { padding: 0 20px; }
+.sprev-bar button[aria-pressed='true'] { color: #241f33; background: #f0b429; }
+.sprev-name { min-width: 0; overflow-wrap: anywhere; }
+.sprev-grid { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.sprev-face { display: grid; justify-items: center; gap: 4px; font-size: 13px; }
+.sprev-scene { margin: 0; }
+.sprev-scene figcaption { margin-top: 5px; font-size: 13px; color: var(--muted); }

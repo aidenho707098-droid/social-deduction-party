@@ -16,6 +16,8 @@
 //     minPlayers } }. The menu shows it ("2–10, Spoken 3+") and the setup
 //     screen locks that mode below it.
 //   tags — filter chips (see CHIP_LABELS): at least one, at most two.
+//   scene — the game's cut-paper background motif (theme/PaperScene.jsx), shown
+//     in the Paper theme only.
 //   isNew — shows the mustard NEW pill.
 
 // Echo Chain's tier names (plain data, like this file).
@@ -38,6 +40,7 @@ export const FILTERS = Object.entries(CHIP_LABELS).map(([key, label]) => ({ key,
 export const CATALOG = [
   {
     id: 'imposter',
+    scene: 'eye',
     name: 'Imposter',
     genre: 'social deduction',
     description: 'Everyone shares a secret word except the Imposter, who only knows the category. Talk around it and sniff out the faker.',
@@ -47,6 +50,7 @@ export const CATALOG = [
   },
   {
     id: 'would-you-rather',
+    scene: 'scales',
     name: 'Majority Pick',
     genre: 'read the room',
     description: 'Everyone answers the same question in secret. You score by matching the crowd, not by picking your favourite.',
@@ -56,6 +60,7 @@ export const CATALOG = [
   },
   {
     id: 'emoji-movie',
+    scene: 'clapper',
     name: 'Crack the Code',
     genre: 'emoji guessing',
     description: 'A title spelled out in emojis, revealed one at a time. Type it the moment you crack it: fewer emojis, more points.',
@@ -65,6 +70,7 @@ export const CATALOG = [
   },
   {
     id: 'fibbage',
+    scene: 'masks',
     name: 'Fact or Fake',
     genre: 'bluffing trivia',
     description: 'Fill the blank in an obscure true fact with a convincing fake, then spot the real answer among everyone’s lies.',
@@ -74,6 +80,7 @@ export const CATALOG = [
   },
   {
     id: 'black-magic',
+    scene: 'crystal',
     name: 'Black Magic',
     genre: 'hidden behaviour',
     description: 'The Witch secretly follows a hidden behaviour rule. Chat with them, spot the pattern and say The Curse out loud first.',
@@ -83,6 +90,7 @@ export const CATALOG = [
   },
   {
     id: 'wavelength',
+    scene: 'dial',
     name: 'Wavelength',
     genre: 'spectrum guessing',
     description: 'A clue points at a secret number on a scale like Quiet ↔ Loud. Guess where it lands: the closer, the more you score.',
@@ -92,6 +100,7 @@ export const CATALOG = [
   },
   {
     id: 'taboo',
+    scene: 'megaphone',
     name: 'Taboo',
     genre: 'describe & guess',
     description: 'Describe the secret word without saying any of the forbidden ones while everyone races to type it.',
@@ -101,6 +110,7 @@ export const CATALOG = [
   },
   {
     id: 'fake-artist',
+    scene: 'palette',
     name: 'Fake Artist',
     genre: 'draw & deduce',
     description: 'Everyone adds one stroke to a shared drawing of a secret word. One artist is faking it. Vote them out.',
@@ -110,6 +120,7 @@ export const CATALOG = [
   },
   {
     id: 'who-am-i',
+    scene: 'nametag',
     name: 'Who Am I?',
     genre: 'yes/no deduction',
     description: 'Everyone can see your secret identity but you. Ask yes/no questions out loud until you can name yourself.',
@@ -120,6 +131,7 @@ export const CATALOG = [
   },
   {
     id: 'alphabet-soup',
+    scene: 'bowl',
     name: 'Alphabet Soup',
     genre: 'category & letter',
     description: 'A category and a letter. Name things that fit, typed against the clock or out loud with your lives on the line.',
@@ -131,6 +143,7 @@ export const CATALOG = [
   },
   {
     id: 'hot-potato',
+    scene: 'potato',
     name: 'Hot Potato',
     genre: 'pass it on',
     description: 'Shout something that fits the category and pass the potato on before it blows up in your hands.',
@@ -141,6 +154,7 @@ export const CATALOG = [
   },
   {
     id: 'memory-imposter',
+    scene: 'cards',
     // Working title: every screen reads the name from here (and the server
     // module's `name`, which server/catalog.selftest.mjs keeps in sync).
     name: 'Memory Imposter',
@@ -153,6 +167,7 @@ export const CATALOG = [
   },
   {
     id: 'echo-chain',
+    scene: 'tiles',
     name: 'Echo Chain',
     genre: 'memory showdown',
     description: `Tap back the whole chain of tiles from memory, then add one more. Miss and lose a life. From ${ECHO_TIERS.recall.name} up to ${ECHO_TIERS.savant.name}, where a miss is never replayed.`,
@@ -163,6 +178,7 @@ export const CATALOG = [
   },
   {
     id: 'word-heist',
+    scene: 'safe',
     // Working title: every screen reads the name from here (and the server's
     // wordHeistRules.js NAME, which server/catalog.selftest.mjs keeps in sync).
     name: 'Word Heist',
@@ -175,6 +191,7 @@ export const CATALOG = [
   },
   {
     id: 'bomb-squad',
+    scene: 'bomb',
     // Working title: every screen reads the name from here (and the server's
     // bombSquad/config.js NAME, which server/catalog.selftest.mjs keeps in sync).
     name: 'Bomb Squad',
