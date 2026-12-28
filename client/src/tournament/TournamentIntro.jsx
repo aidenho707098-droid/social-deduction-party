@@ -5,6 +5,7 @@ import { GameList, GameSheet } from '../games/GameList'
 import CategorySelector from '../games/CategorySelector'
 import { CATEGORY_OPTIONS } from '../games/alphabetSoup/categories'
 import { GameIcon } from '../games/gameStyle'
+import PaperScene from '../theme/PaperScene'
 import { accentName } from '../games/gamePalette'
 import { describeGameOptions } from '../games/gameSettingsSummary'
 
@@ -136,6 +137,7 @@ export default function TournamentIntro({
 
   return (
     <div className="screen">
+      <PaperScene gameId={gameId} />
       <p className="wyr-round">
         Game {t.currentIndex + 1} of {t.totalGames}
       </p>

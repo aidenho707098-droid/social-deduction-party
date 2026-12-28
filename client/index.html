@@ -5,6 +5,16 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Party Game</title>
+    <script>
+      // Before first paint: this device's last visual style (Paper if none).
+      // ThemeProvider takes over from here; same storage key.
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('party-game:theme') === 'classic' ? 'classic' : 'paper'
+      } catch {
+        document.documentElement.dataset.theme = 'paper'
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

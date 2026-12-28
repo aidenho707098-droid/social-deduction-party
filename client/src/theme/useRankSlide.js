@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { prefersReducedMotion, useTheme } from './themeContext'
 
 const SLIDE_MS = 300
+const ENTRY_DELAY_MS = 450 // let the board land (and the phase sheet pass) first
 
 // Leaderboard rows slide past each other when the ranking changes. Put the
 // returned ref on the list; each row needs data-rank-id. `order` is the ids
@@ -25,7 +26,8 @@ export function useRankSlide(order, from = null) {
     const rows = [...list.querySelectorAll('[data-rank-id]')]
     const next = new Map(rows.map((el) => [el.dataset.rankId, el.offsetTop]))
     let prev = tops.current
-    if (!prev && from) {
+    const entering = !prev && !!from
+    if (entering) {
       const slots = rows.map((el) => el.offsetTop)
       prev = new Map(from.map((id, i) => [String(id), slots[i]]))
     }
@@ -45,6 +47,8 @@ export function useRankSlide(order, from = null) {
         id,
         el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], {
           duration: SLIDE_MS,
+          delay: entering ? ENTRY_DELAY_MS : 0,
+          fill: 'backwards',
           easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
         })
       )

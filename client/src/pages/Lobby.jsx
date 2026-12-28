@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { socket, SERVER_URL, loadSession, clearSession } from '../socket'
 import LobbyView from './LobbyView'
@@ -21,6 +21,10 @@ import FirstTimeWalkthrough from '../walkthrough/FirstTimeWalkthrough'
 import StepBadge from '../walkthrough/StepBadge'
 import { walkthroughDeferred, walkthroughKeyForGame } from '../walkthrough/keyFor'
 import { seenKeyForGame } from '../walkthrough/seen'
+import PhaseSheet from '../theme/PhaseSheet'
+import { useShowRoomTheme, useTheme } from '../theme/themeContext'
+import { saveTheme } from '../theme/themes'
+import { accentHex } from '../games/gamePalette'
 
 // Server-side AI calls give up after ~25 s worst case (12 s + one retry).
 const AI_ACK_TIMEOUT_MS = 30_000
@@ -64,6 +68,20 @@ export default function Lobby() {
   const [showCatalogue, setShowCatalogue] = useState(false)
 
   const isHost = room?.hostId === myPlayerId
+
+  // The host's visual style, for everyone in the room. A change arrives as
+  // its own message and is kept out of `room`, so it can't disturb a round.
+  const { theme } = useTheme()
+  const showRoomTheme = useShowRoomTheme()
+  const carriedRoom = location.state?.room // may be stale: it survives a reload
+  useLayoutEffect(() => {
+    if (room && room !== carriedRoom) showRoomTheme(room.theme)
+  }, [room, carriedRoom, showRoomTheme])
+
+  function setRoomTheme(id) {
+    saveTheme('host', id)
+    socket.emit('set_theme', { code, theme: id })
+  }
 
   // Watches room / game / tournament state and fires the shared sound
   // effects on the moments that matter (start, reveals, wins, …).
@@ -154,6 +172,10 @@ export default function Lobby() {
       setMyRole(role)
     }
 
+    function handleThemeUpdate({ theme: id } = {}) {
+      showRoomTheme(id)
+    }
+
     function handleKicked() {
       // Host removed us. Drop our stored seat so we don't try to resume it,
       // and show the "removed" screen (with a way back to Home / to rejoin).
@@ -185,6 +207,7 @@ export default function Lobby() {
     socket.on('disconnect', handleDisconnect)
     socket.on('room_update', handleRoomUpdate)
     socket.on('your_role', handleYourRole)
+    socket.on('theme_update', handleThemeUpdate)
     socket.on('kicked', handleKicked)
     socket.on('room_closed', handleRoomClosed)
 
@@ -200,6 +223,7 @@ export default function Lobby() {
       socket.off('disconnect', handleDisconnect)
       socket.off('room_update', handleRoomUpdate)
       socket.off('your_role', handleYourRole)
+      socket.off('theme_update', handleThemeUpdate)
       socket.off('kicked', handleKicked)
       socket.off('room_closed', handleRoomClosed)
       caughtUp()
@@ -583,6 +607,8 @@ export default function Lobby() {
         baseUrl={baseUrl}
         chaosFrequency={room.chaos?.frequency ?? 'off'}
         onSetChaosFrequency={gameActions.setChaosFrequency}
+        theme={theme}
+        onSetTheme={setRoomTheme}
         onStartGame={() => setHostFlow('menu')}
         onTournament={() => setHostFlow('tournament')}
         onCatalogue={() => setShowCatalogue(true)}
@@ -602,6 +628,7 @@ export default function Lobby() {
           actions={gameActions}
         />
       )}
+      <PhaseSheet phaseKey={stageKey(room)} color={accentHex(stageGame(room))} />
       {screen}
       {room?.chaos?.event && (
         <ChaosOverlay
@@ -625,6 +652,8 @@ export default function Lobby() {
         <HostControls
           room={room}
           myPlayerId={myPlayerId}
+          theme={theme}
+          onSetTheme={setRoomTheme}
           onKick={gameActions.kickPlayer}
           onForceAdvance={gameActions.hostForceAdvance}
           onEndGame={gameActions.backToLobby}
@@ -632,6 +661,19 @@ export default function Lobby() {
       )}
     </>
   )
+}
+
+// What counts as a new stage for the sliding sheet: entering or leaving a
+// game, and each tournament screen. (Phases inside a game are up to it.)
+function stageKey(room) {
+  if (!room) return null
+  const t = room.tournament
+  if (t?.active && t.phase !== 'playing') return `tour:${t.phase}:${t.currentIndex}`
+  return room.status === 'in-game' && room.game ? `game:${room.game.id}` : 'lobby'
+}
+
+function stageGame(room) {
+  return room?.game?.id ?? room?.tournament?.pendingGame?.id
 }
 
 // Two thin status strips shown above whatever screen is active, so a

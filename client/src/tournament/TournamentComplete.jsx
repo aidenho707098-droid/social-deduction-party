@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { accentName } from '../games/gamePalette'
 import { PlayerDot } from '../PlayerDot'
+import PaperScene from '../theme/PaperScene'
+import PlayerAvatar from '../theme/PlayerAvatar'
+import RevealCard from '../theme/RevealCard'
 import { playerColorMap } from '../playerColors'
 import Confetti from './Confetti'
 import { useSound } from '../sound/SoundContext'
@@ -116,6 +119,7 @@ export default function TournamentComplete({ t, players, myId, isHost, onDone })
   return (
     <div className="screen tour-finale">
       <Confetti run={finale && winnerCount > 0} />
+      <PaperScene />
 
       <p className="tour-intro-kicker">🏆 Tournament complete</p>
 
@@ -128,26 +132,37 @@ export default function TournamentComplete({ t, players, myId, isHost, onDone })
 
           if (isWinner) {
             return (
-              <div
+              <RevealCard
                 key={row.playerId}
-                className={`tour-hero tour-hero-${acc} tour-anim-in`}
+                tone="gold"
+                dim={idx === 0}
+                classic={
+                  <div
+                    className={`tour-hero tour-hero-${acc} tour-anim-in`}
+                  >
+                    <div className="tour-hero-crown">👑</div>
+                    <div className="tour-hero-name">
+                      <PlayerDot
+                        color={colorById[row.playerId]}
+                        className="player-cdot-inline"
+                        onColor
+                      />
+                      {nameOf(row.playerId)}
+                    </div>
+                    <div className="tour-hero-pts">
+                      <span className="tour-hero-pts-num">{row.points}</span> pts
+                    </div>
+                    <div className="tour-hero-label">
+                      {winnerCount > 1 ? 'Shared champions' : 'Champion'}
+                    </div>
+                  </div>
+                }
               >
-                <div className="tour-hero-crown">👑</div>
-                <div className="tour-hero-name">
-                  <PlayerDot
-                    color={colorById[row.playerId]}
-                    className="player-cdot-inline"
-                    onColor
-                  />
-                  {nameOf(row.playerId)}
-                </div>
-                <div className="tour-hero-pts">
-                  <span className="tour-hero-pts-num">{row.points}</span> pts
-                </div>
-                <div className="tour-hero-label">
-                  {winnerCount > 1 ? 'Shared champions' : 'Champion'}
-                </div>
-              </div>
+                <PlayerAvatar color={colorById[row.playerId]} seed={row.playerId} expression="happy" size={92} />
+                <p>{winnerCount > 1 ? 'Shared champions' : 'Champion'}</p>
+                <div className="preveal-big">{nameOf(row.playerId)}</div>
+                <p>{row.points} pts</p>
+              </RevealCard>
             )
           }
 
@@ -160,7 +175,14 @@ export default function TournamentComplete({ t, players, myId, isHost, onDone })
             >
               <span className={`tour-podium-rank tour-podium-rank-${acc}`}>{idx + 1}</span>
               <span className="tour-podium-name">
-                <PlayerDot color={colorById[row.playerId]} className="player-cdot-inline" />
+                <PlayerAvatar
+                  color={colorById[row.playerId]}
+                  seed={row.playerId}
+                  size={30}
+                  expression="idle"
+                  className="pface-inline"
+                  dotClassName="player-cdot-inline"
+                />
                 {nameOf(row.playerId)}
               </span>
               <span className="tour-podium-pts">{row.points} pts</span>
@@ -204,7 +226,14 @@ export default function TournamentComplete({ t, players, myId, isHost, onDone })
               >
                 <div className="tour-break-head">
                   <span className="tour-break-name">
-                    <PlayerDot color={colorById[p.playerId]} className="player-cdot-inline" />
+                    <PlayerAvatar
+                      color={colorById[p.playerId]}
+                      seed={p.playerId}
+                      size={30}
+                      expression="idle"
+                      className="pface-inline"
+                      dotClassName="player-cdot-inline"
+                    />
                     {nameOf(p.playerId)}
                   </span>
                   <span className="tour-break-total">

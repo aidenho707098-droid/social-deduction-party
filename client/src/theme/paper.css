@@ -30,16 +30,14 @@
   transform-box: fill-box;
   transform-origin: center;
 }
-.pface-idle .pface-eyes,
-.pface-waiting .pface-eyes {
+.pface-blinks.pface-idle .pface-eyes,
+.pface-blinks.pface-waiting .pface-eyes {
   animation: pface-blink 5.2s linear var(--blink-delay, 0ms) infinite;
 }
 @keyframes pface-blink {
   0%, 95%, 100% { transform: scaleY(1); }
   97.5% { transform: scaleY(0.08); }
 }
-/* No looping motion while people are answering against a clock. */
-[data-timed='true'] .pface-eyes { animation: none; }
 
 /* ---------- 1. Scenes ---------- */
 .pscene {
@@ -343,6 +341,102 @@ html[data-theme='paper'] body {
 
 [data-theme='paper'] .banner { background: #e6def5; box-shadow: var(--shadow-sm); }
 
+/* --- Faces sitting inside a run of text --- */
+.pface-inline { margin-right: 8px; }
+[data-theme='paper'] :has(> .pface-inline) {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* --- Cards that had a hairline: flat paper on a solid shadow. --- */
+[data-theme='paper'] :is(
+  .gb-tile, .modal-card, .host-panel-open, .snd-pop, .htp-fab, .host-panel-toggle,
+  .tour-mode-card, .tour-lineup-edit-item, .tour-lineup-item, .tour-break-card,
+  .tour-podium-row, .tour-stat
+) { border-color: transparent; }
+[data-theme='paper'] :is(.tour-podium-me, .tour-break-me) { background: #e6def5; }
+[data-theme='paper'] .tour-mode-active { background: #efebf5; border-color: var(--violet); }
+[data-theme='paper'] :is(.tour-podium-row, .tour-break-card, .tour-stat, .tour-lineup-item) { overflow-wrap: anywhere; }
+[data-theme='paper'] :is(.tour-podium-name, .tour-break-name) { min-width: 0; }
+[data-theme='paper'] :is(.tour-podium-pts, .tour-break-total) { flex-shrink: 0; white-space: nowrap; }
+
+/* Whole cards that are buttons press into their shadow. */
+[data-theme='paper'] :is(.gb-tile, .tour-mode-card, .gb-surprise, .host-panel-toggle, .htp-fab) {
+  transition: transform var(--dur-press) ease-out;
+}
+[data-theme='paper'] :is(.gb-tile, .tour-mode-card, .gb-surprise, .host-panel-toggle, .htp-fab):active:not(:disabled) {
+  transform: var(--press-tile);
+  box-shadow: none;
+}
+
+/* --- Game menu --- */
+[data-theme='paper'] .gb-header { border-bottom-color: transparent; box-shadow: 0 3px 0 var(--paper-edge); }
+[data-theme='paper'] .gb-badge,
+[data-theme='paper'] :is(.tour-pick-badge, .tour-intro-badge) {
+  border-radius: 38% 22% 38% 22%;
+  transform: rotate(var(--tilt-a));
+}
+[data-theme='paper'] .gb-tile-alt .gb-badge,
+[data-theme='paper'] .tour-lineup-item:nth-child(even) .tour-pick-badge { transform: rotate(var(--tilt-c)); }
+[data-theme='paper'] .gb-new { border-radius: 6px 2px 6px 2px; transform: rotate(var(--tilt-c)); }
+[data-theme='paper'] .gb-tile-unfit { box-shadow: none; border-color: var(--border-2); }
+[data-theme='paper'] .gb-chips { margin-block: -5px; padding-block: 7px; }
+[data-theme='paper'] .gb-chip,
+[data-theme='paper'] .gb-surprise { box-shadow: 2px 2px 0 var(--paper-edge); }
+[data-theme='paper'] .gb-chip-on { box-shadow: 2px 2px 0 var(--paper-edge-violet); }
+[data-theme='paper'] .gb-sheet { box-shadow: 0 -5px 0 var(--paper-edge); }
+/* The sheet's action sticks to the bottom; keep that over the button's own
+   positioning. */
+[data-theme='paper'] .gb-sheet > .btn { position: sticky; bottom: 4px; }
+
+/* --- Host panel --- */
+.tpick-compact { gap: 8px; }
+.tpick-compact .tpick-blurb,
+.tpick-compact .tpick-row + .tpick-row { display: none; }
+.tpick-compact .tpick-card { padding: 6px 6px 8px; }
+[data-theme='paper'] .host-panel-btn-armed { color: var(--ink); }
+
+/* --- Tournament --- */
+@media (max-width: 360px) {
+  /* Let "0 in game" take two lines so names keep whole words. */
+  [data-theme='paper'] .tour-game-score { white-space: normal; width: 46px; flex-shrink: 0; text-align: right; line-height: 1.25; }
+}
+[data-theme='paper'] .tour-intro-hero { border-color: transparent; box-shadow: none; padding-block: 18px; }
+[data-theme='paper'] .tour-podium-rank { transform: rotate(var(--tilt-a)); }
+[data-theme='paper'] .tour-podium-rank-coral { color: var(--ink); }
+[data-theme='paper'] .tour-break-pill:nth-child(odd) { transform: rotate(-1deg); }
+[data-theme='paper'] .tour-anim-in,
+[data-theme='paper'] .tour-anim-in-slow { animation-name: paper-drop; animation-duration: var(--dur-3); }
+
+/* --- 44px to the finger: small controls keep their size and get a larger
+   invisible target. --- */
+[data-theme='paper'] :is(
+  .gb-chip, .gb-back, .gb-surprise, .host-panel-toggle, .host-panel-btn, .host-panel-x,
+  .host-panel-wide, .modal-close, .colour-swatch, .tour-lineup-ctl, .tour-lineup-config,
+  .htp-trigger, .wt-skip, .snd-icon
+) { position: relative; }
+[data-theme='paper'] :is(
+  .gb-chip, .gb-back, .gb-surprise, .host-panel-toggle, .host-panel-btn, .host-panel-x,
+  .host-panel-wide, .modal-close, .colour-swatch, .tour-lineup-ctl, .tour-lineup-config,
+  .htp-trigger, .wt-skip, .snd-icon
+)::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+/* Stacked rows need the room for it, or neighbours' targets would overlap. */
+[data-theme='paper'] .host-panel-player { min-height: 44px; }
+[data-theme='paper'] .host-panel-players { gap: 0; }
+[data-theme='paper'] .host-panel-wide { min-height: 44px; }
+[data-theme='paper'] .gb-fits { min-height: 44px; margin-block: -8px; }
+[data-theme='paper'] .tour-lineup-config { overflow: visible; white-space: normal; }
+
 /* --- Confetti: cut scraps. --- */
 [data-theme='paper'] .confetti-bit { clip-path: polygon(8% 0, 100% 14%, 88% 100%, 0 82%); }
 [data-theme='paper'] .confetti-bit:nth-child(3n) { clip-path: polygon(50% 0, 100% 100%, 0 78%); }
@@ -357,7 +451,7 @@ html[data-theme='paper'] body {
   .preveal-playing .preveal-card { animation: paper-fade 200ms ease-out; }
   .preveal-playing .preveal-back { display: none; }
   [data-theme='paper'] .screen,
-  [data-theme='paper'] .banner { animation: paper-fade 200ms ease-out !important; }
+  [data-theme='paper'] :is(.banner, .tour-anim-in, .tour-anim-in-slow) { animation: paper-fade 200ms ease-out !important; }
   [data-theme='paper'] :is(.btn, .pill, .vote-btn, .stepper-btn, .tpick-card),
   [data-theme='paper'] .btn::before { transition: none !important; }
 }

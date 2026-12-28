@@ -1,3 +1,4 @@
+import { isTheme, themeOrDefault } from "./themes.js";
 import express from "express";
 import cors from "cors";
 import { createServer } from "node:http";
@@ -797,11 +798,11 @@ function runTournamentStep(room) {
 io.on("connection", (socket) => {
   console.log(`Socket connected: ${socket.id}`);
 
-  socket.on("create_room", ({ name }, callback) => {
+  socket.on("create_room", ({ name, theme }, callback) => {
     const hostName = (name || "").trim();
     if (!hostName) return callback({ error: "Name is required." });
 
-    const { room, playerId, token } = createRoom(socket.id, hostName);
+    const { room, playerId, token } = createRoom(socket.id, hostName, themeOrDefault(theme));
     socket.join(room.code);
     callback({ room: buildPublicRoom(room), playerId, token });
   });
@@ -926,6 +927,19 @@ io.on("connection", (socket) => {
   // Host dial (OFF / LOW / MEDIUM / HIGH), persisted on the room; plus the
   // two interactive modifiers' player inputs (Risk It opt-in, Player
   // Disable target pick).
+
+  // Host setting: the room's visual style. Sent as its own message rather
+  // than a room update, because a room update mid-round makes clients drop
+  // their private role; a cosmetic switch must not touch game state.
+  socket.on("set_theme", ({ code, theme } = {}, cb) => {
+    const room = getRoom(code);
+    if (!room) return cb?.({ error: "Room not found." });
+    if (!isRoomHost(room, socket)) return cb?.({ error: "Only the host can do that." });
+    if (!isTheme(theme)) return cb?.({ error: "Unknown visual style." });
+    room.theme = theme;
+    io.to(room.code).emit("theme_update", { theme });
+    cb?.({ ok: true });
+  });
 
   socket.on("chaos_set_frequency", ({ code, frequency }, cb) => {
     const room = getRoom(code);

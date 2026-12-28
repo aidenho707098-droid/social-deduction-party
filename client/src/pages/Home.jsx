@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom'
 import { loadSession } from '../socket'
+import PaperScene from '../theme/PaperScene'
 
 export default function Home() {
   const session = loadSession()
 
   return (
     <div className="screen center">
+      <PaperScene />
       <h1 className="title">🎉 Party Game</h1>
       <p className="subtitle">Play together, no shared screen needed.</p>
 

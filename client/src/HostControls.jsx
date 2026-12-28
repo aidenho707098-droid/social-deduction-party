@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { PlayerDot } from './PlayerDot'
+import PlayerAvatar from './theme/PlayerAvatar'
+import ThemePicker from './theme/ThemePicker'
 
 // Persistent host-only panel, rendered by Lobby across every screen (lobby,
 // tournament, and any running game). Non-hosts never get this component
 // mounted at all. Destructive actions (remove a player, end the game) use a
 // two-tap confirm; "Force proceed" just advances so it fires on one tap.
-export default function HostControls({ room, myPlayerId, onKick, onForceAdvance, onEndGame }) {
+export default function HostControls({ room, myPlayerId, theme, onSetTheme, onKick, onForceAdvance, onEndGame }) {
   const [open, setOpen] = useState(false)
   const [armed, setArmed] = useState(null) // 'end' | `kick:${playerId}` | null
 
@@ -50,8 +51,11 @@ export default function HostControls({ room, myPlayerId, onKick, onForceAdvance,
           const key = `kick:${p.id}`
           return (
             <div key={p.id} className="host-panel-player">
-              <PlayerDot
+              <PlayerAvatar
                 color={p.connected ? (p.colorHex ?? p.color) : 'var(--muted)'}
+                seed={p.id}
+                size={26}
+                expression={p.connected ? 'idle' : 'waiting'}
                 title={p.connected ? undefined : 'disconnected'}
               />
               <span className="host-panel-name">
@@ -92,6 +96,11 @@ export default function HostControls({ room, myPlayerId, onKick, onForceAdvance,
           </button>
         </div>
       )}
+
+      <div className="host-panel-game">
+        <span>Visual style</span>
+        <ThemePicker value={theme} onChange={onSetTheme} compact />
+      </div>
 
       <p className="host-panel-note">
         Removing a player is temporary — they can rejoin later with the room code.

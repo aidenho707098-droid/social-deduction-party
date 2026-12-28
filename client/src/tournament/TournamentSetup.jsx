@@ -3,6 +3,7 @@ import { getGame } from '../games/registry'
 import { fitReason } from '../games/catalog'
 import { FilterChips, FitsToggle, GameList, GameSheet } from '../games/GameList'
 import { GameIcon } from '../games/gameStyle'
+import PaperScene from '../theme/PaperScene'
 import { accentName } from '../games/gamePalette'
 import { describeGameOptions } from '../games/gameSettingsSummary'
 
@@ -116,6 +117,7 @@ export default function TournamentSetup({
 
   return (
     <div className="screen">
+      <PaperScene />
       <h1 className="title">🏆 Tournament Mode</h1>
       <p className="hint hint-block">
         Run the session as one tournament — games flow one after another and

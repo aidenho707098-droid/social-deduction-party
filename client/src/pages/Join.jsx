@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { socket, saveSession } from '../socket'
+import PaperScene from '../theme/PaperScene'
+import { useShowRoomTheme } from '../theme/themeContext'
 
 export default function Join() {
   const { code: codeFromUrl } = useParams()
@@ -9,6 +11,7 @@ export default function Join() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
+  const showRoomTheme = useShowRoomTheme()
 
   function handleSubmit(e) {
     e.preventDefault()
@@ -30,12 +33,14 @@ export default function Join() {
         token: res.token,
         name: trimmedName,
       })
+      showRoomTheme(res.room.theme)
       navigate(`/lobby/${res.room.code}`, { state: { room: res.room } })
     })
   }
 
   return (
     <div className="screen center">
+      <PaperScene />
       <h1 className="title">Join a Game</h1>
       <form className="stack" onSubmit={handleSubmit}>
         <input

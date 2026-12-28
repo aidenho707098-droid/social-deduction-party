@@ -27,6 +27,7 @@
 // The browser stashes {code, playerId, token} in localStorage, so it can
 // prove "I'm the same player" across reloads and reconnects.
 
+import { DEFAULT_THEME } from "./themes.js";
 import { randomUUID } from "node:crypto";
 import { assignPlayerColor, isValidColorId, hexOf } from "./playerColors.js";
 
@@ -87,7 +88,7 @@ function bindSocket(socketId, code, playerId) {
   socketIndex.set(socketId, { code, playerId });
 }
 
-export function createRoom(hostSocketId, hostName) {
+export function createRoom(hostSocketId, hostName, theme = DEFAULT_THEME) {
   const code = generateRoomCode();
   const host = makePlayer(hostName, hostSocketId, assignPlayerColor([]));
   const now = Date.now();
@@ -122,6 +123,7 @@ export function createRoom(hostSocketId, hostName) {
     // Custom categories for Alphabet Soup + Hot Potato's shared selector:
     // ONE room-level list, reusable in either game for the session.
     customCategories: [],
+    theme, // visual style only (see themes.js); no game reads it
     chaosFrequency: "off", // app-wide Chaos Events dial; persists for the room
     chaos: null, // current round's chaos record (see chaosRuntime.js)
     chaosCarry: null, // Player Disable effect owed to a future round
@@ -393,6 +395,7 @@ export function toPublicRoom(room) {
       color: p.color, // player-colour id
       colorHex: hexOf(p.color), // resolved hex, so clients never need the map
     })),
+    theme: room.theme,
     playedGameIds: [...(room.playedGameIds ?? [])],
     // playerId -> walkthrough keys already shown (see markWalkthroughSeen).
     walkthroughsSeen: room.walkthroughsSeen ?? {},

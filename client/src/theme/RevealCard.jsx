@@ -5,26 +5,27 @@ const FALLBACK_MS = 1500 // a little past --dur-reveal
 
 // A role, vote or winner reveal.
 //
-//   Classic: just the content, as it was.
+//   Classic: `classic` (or the content itself), exactly as it always was.
 //   Paper:   the screen dims, holds a beat, and a paper card flips over.
 //
 // `ready` says whether the content has arrived. Until then only the card's
 // blank back is in the page, and `children` must not be computed either:
-// pass null. When it arrives the card flips. A new `revealKey` replays it.
+// pass null. When it arrives the card flips. A new `revealKey` replays it. When
+// several cards flip together, give only one of them the `dim`.
 //
 // The resting style IS the revealed card. The flip only animates towards
 // it, so a skipped, interrupted or hidden-tab animation still ends right.
-export default function RevealCard({ ready = true, revealKey = '', tone = 'violet', waiting = null, children }) {
+export default function RevealCard({ ready = true, revealKey = '', tone = 'violet', waiting = null, dim = true, classic, children }) {
   const { isPaper } = useTheme()
-  if (!isPaper) return ready ? children : waiting
+  if (!isPaper) return ready ? (classic ?? children) : waiting
   return (
-    <PaperReveal key={`${revealKey}:${ready}`} ready={ready} tone={tone} waiting={waiting}>
+    <PaperReveal key={`${revealKey}:${ready}`} ready={ready} tone={tone} waiting={waiting} dim={dim}>
       {children}
     </PaperReveal>
   )
 }
 
-function PaperReveal({ ready, tone, waiting, children }) {
+function PaperReveal({ ready, tone, waiting, dim, children }) {
   const [playing, setPlaying] = useState(ready)
 
   // animationend can be missed (hidden tab, reduced motion): always finish.
@@ -36,7 +37,7 @@ function PaperReveal({ ready, tone, waiting, children }) {
 
   return (
     <div className={`preveal ${playing ? 'preveal-playing' : ''} ${ready ? '' : 'preveal-waiting'}`}>
-      {playing && <div className="preveal-dim" />}
+      {playing && dim && <div className="preveal-dim" />}
       <div className="preveal-card">
         <div className={`preveal-front preveal-${tone}`}>{ready ? children : null}</div>
         {(playing || !ready) && (

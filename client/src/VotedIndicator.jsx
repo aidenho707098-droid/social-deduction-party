@@ -1,4 +1,4 @@
-import { PlayerDot } from './PlayerDot'
+import PlayerAvatar from './theme/PlayerAvatar'
 
 // Cross-game "who's voted" strip for any simultaneous-ballot phase (Fake
 // Artist, Imposter, Fibbage, …). Shows which players have already cast
@@ -12,7 +12,13 @@ export function VotedIndicator({ players, votedPlayerIds, myId }) {
         const done = voted.has(p.id)
         return (
           <span key={p.id} className={`voted-chip ${done ? 'voted-chip-done' : 'voted-chip-pending'}`}>
-            <PlayerDot color={p.colorHex ?? p.color} className="player-cdot-inline" />
+            <PlayerAvatar
+              color={p.colorHex ?? p.color}
+              seed={p.id}
+              size={22}
+              expression={done ? 'happy' : 'waiting'}
+              dotClassName="player-cdot-inline"
+            />
             {p.name}
             {p.id === myId ? ' (you)' : ''}
             {done && <span className="voted-chip-check">✓</span>}

@@ -1,4 +1,7 @@
-import { PlayerDot } from '../PlayerDot'
+import PaperScene from '../theme/PaperScene'
+import PlayerAvatar from '../theme/PlayerAvatar'
+import ThemedPoints from '../theme/ThemedPoints'
+import { useRankSlide } from '../theme/useRankSlide'
 import { playerColorMap } from '../playerColors'
 
 const MEDALS = ['🥇', '🥈', '🥉']
@@ -19,8 +22,16 @@ export default function TournamentBetween({ t, players, myId, isHost, onNext }) 
     ? []
     : [...(last?.ranks ?? [])].sort((a, b) => a.rank - b.rank || nameOf(a.playerId).localeCompare(nameOf(b.playerId)))
 
+  // The standings before this game, so the board can move from there to here.
+  const gained = Object.fromEntries(gameRanks.map((r) => [r.playerId, r.points]))
+  const before = (p) => p.points - (gained[p.playerId] ?? 0)
+  const order = t.leaderboard.map((p) => p.playerId)
+  const previousOrder = [...t.leaderboard].sort((a, b) => before(b) - before(a)).map((p) => p.playerId)
+  const boardRef = useRankSlide(order, t.gamesPlayed > 1 ? previousOrder : null)
+
   return (
     <div className="screen">
+      <PaperScene gameId={last?.gameId} />
       <p className="wyr-round">
         Game {t.gamesPlayed} of {t.totalGames} complete
       </p>
@@ -39,7 +50,14 @@ export default function TournamentBetween({ t, players, myId, isHost, onNext }) 
               >
                 <span className="wyr-board-rank">{r.rank}</span>
                 <span>
-                  <PlayerDot color={colorById[r.playerId]} className="player-cdot-inline" />
+                  <PlayerAvatar
+                    color={colorById[r.playerId]}
+                    seed={r.playerId}
+                    size={28}
+                    expression={r.rank === 1 && r.points > 0 ? 'happy' : 'idle'}
+                    className="pface-inline"
+                    dotClassName="player-cdot-inline"
+                  />
                   {nameOf(r.playerId)}
                 </span>
                 <span className="tour-game-score">{r.gameScore} in game</span>
@@ -54,19 +72,27 @@ export default function TournamentBetween({ t, players, myId, isHost, onNext }) 
 
       <div>
         <span className="label">🏆 Tournament leaderboard</span>
-        <div className="wyr-board">
+        <div className="wyr-board" ref={boardRef}>
           {t.leaderboard.map((p, i) => (
             <div
               key={p.playerId}
+              data-rank-id={p.playerId}
               className={`wyr-board-row ${p.playerId === myId ? 'wyr-me' : ''}`}
             >
               <span className="wyr-board-rank">{MEDALS[i] ?? i + 1}</span>
               <span>
-                <PlayerDot color={colorById[p.playerId]} className="player-cdot-inline" />
+                <PlayerAvatar
+                  color={colorById[p.playerId]}
+                  seed={p.playerId}
+                  size={28}
+                  expression={i === 0 && p.points > 0 ? 'happy' : 'idle'}
+                  className="pface-inline"
+                  dotClassName="player-cdot-inline"
+                />
                 {nameOf(p.playerId)}
               </span>
               <span className="wyr-board-score">
-                {p.points} {p.points === 1 ? 'pt' : 'pts'}
+                <ThemedPoints value={p.points} from={before(p)} /> {p.points === 1 ? 'pt' : 'pts'}
               </span>
             </div>
           ))}

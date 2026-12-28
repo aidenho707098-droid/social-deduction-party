@@ -1,11 +1,13 @@
 import { GameIcon } from '../games/gameStyle'
 import { accentName } from '../games/gamePalette'
+import PaperScene from '../theme/PaperScene'
 
 // Shown to EVERYONE after the host locks in the config, before the first
 // game. Manual: the full ordered lineup. Random: "N mystery games".
 export default function TournamentLineup({ t, isHost, onStart }) {
   return (
     <div className="screen">
+      <PaperScene />
       <h1 className="title">🏆 Tournament</h1>
 
       {t.mode === 'manual' ? (

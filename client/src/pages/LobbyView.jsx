@@ -1,6 +1,8 @@
 import { QRCodeSVG } from 'qrcode.react'
-import { PlayerDot } from '../PlayerDot'
 import { PLAYER_COLORS } from '../playerColors'
+import PaperScene from '../theme/PaperScene'
+import PlayerAvatar from '../theme/PlayerAvatar'
+import ThemePicker from '../theme/ThemePicker'
 import { FREQUENCY_LABELS, FREQUENCY_HINT } from '../chaos/chaosCopy'
 
 export default function LobbyView({
@@ -11,6 +13,8 @@ export default function LobbyView({
   baseUrl,
   chaosFrequency = 'off',
   onSetChaosFrequency,
+  theme,
+  onSetTheme,
   onStartGame,
   onTournament,
   onCatalogue,
@@ -24,6 +28,7 @@ export default function LobbyView({
 
   return (
     <div className="screen">
+      <PaperScene />
       <div className="lobby-header">
         <span className="label">Room Code</span>
         <div className="room-code">{code}</div>
@@ -42,7 +47,13 @@ export default function LobbyView({
               key={p.id}
               className={`player-item ${p.connected === false ? 'player-item-away' : ''}`}
             >
-              <PlayerDot color={p.colorHex ?? p.color} />
+              <PlayerAvatar
+                color={p.colorHex ?? p.color}
+                seed={p.id}
+                size={38}
+                expression={p.connected === false ? 'waiting' : 'idle'}
+                blink
+              />
               {p.name}
               {p.id === myPlayerId && ' (you)'}
               {p.connected === false && (
@@ -55,7 +66,7 @@ export default function LobbyView({
         {me && onPickColor && (
           <div className="colour-picker">
             <span className="colour-picker-label">
-              <PlayerDot color={me.colorHex ?? me.color} /> Your colour
+              <PlayerAvatar color={me.colorHex ?? me.color} seed={me.id} size={30} expression="happy" /> Your colour
             </span>
             <div className="colour-swatches">
               {PLAYER_COLORS.map((c) => {
@@ -126,6 +137,11 @@ export default function LobbyView({
               {FREQUENCY_HINT[chaosFrequency] ?? FREQUENCY_HINT.off} A random modifier can warp
               any round of any game.
             </p>
+          </div>
+
+          <div>
+            <span className="label">Visual style</span>
+            <ThemePicker value={theme} onChange={onSetTheme} />
           </div>
 
           <div className="stack">

@@ -3,9 +3,9 @@ import { ThemeScope } from './ThemeProvider'
 import PlayerAvatar from './PlayerAvatar'
 
 // "Visual style" setting: one card per theme, each drawn in its own theme.
-export default function ThemePicker({ value, onChange }) {
+export default function ThemePicker({ value, onChange, compact = false }) {
   return (
-    <div className="tpick" role="radiogroup" aria-label="Visual style">
+    <div className={`tpick ${compact ? 'tpick-compact' : ''}`} role="radiogroup" aria-label="Visual style">
       {THEMES.map((t) => (
         <button
           key={t.id}

@@ -1,12 +1,16 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { socket, saveSession } from '../socket'
+import PaperScene from '../theme/PaperScene'
+import { useShowRoomTheme } from '../theme/themeContext'
+import { loadTheme } from '../theme/themes'
 
 export default function Host() {
   const [name, setName] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
+  const showRoomTheme = useShowRoomTheme()
 
   function handleSubmit(e) {
     e.preventDefault()
@@ -16,7 +20,7 @@ export default function Host() {
     setLoading(true)
     setError('')
 
-    socket.emit('create_room', { name: trimmed }, (res) => {
+    socket.emit('create_room', { name: trimmed, theme: loadTheme('host') }, (res) => {
       setLoading(false)
       if (res.error) return setError(res.error)
 
@@ -26,12 +30,14 @@ export default function Host() {
         token: res.token,
         name: trimmed,
       })
+      showRoomTheme(res.room.theme)
       navigate(`/lobby/${res.room.code}`, { state: { room: res.room } })
     })
   }
 
   return (
     <div className="screen center">
+      <PaperScene />
       <h1 className="title">Host a Game</h1>
       <form className="stack" onSubmit={handleSubmit}>
         <input

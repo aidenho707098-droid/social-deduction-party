@@ -55,9 +55,12 @@
 
 /* The doubled selector outranks index.css's :root, for shared tokens Paper changes. */
 [data-theme='paper'][data-theme] {
-  /* The one shared-palette exception: secondary text one step darker, to
-     reach 4.5:1 on the page and on white (the shared shade is 3.4:1). */
+  /* The shared-palette exceptions: three TEXT shades a step darker, so they
+     reach 4.5:1 on the page and on their own tints (the shared ones don't).
+     Fills and accents are the shared palette, untouched. */
   --muted: #675b8c;
+  --coral-ink: #a83c1a;
+  --gold-ink: #7a5209;
 
   /* --- Shadows: solid, offset, no blur --- */
   --paper-offset: 4px;

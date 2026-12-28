@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTheme } from '../theme/themeContext'
 
 const COLORS = ['#5b3e99', '#ff7a50', '#f0b429']
 const COUNT = 46
@@ -30,15 +31,24 @@ function makeBits() {
 // prefers-reduced-motion, and stops rendering after ~3.4s.
 export default function Confetti({ run }) {
   const [bits, setBits] = useState(null)
+  // In Paper the winner's card flips first; don't celebrate over its back.
+  const { isPaper } = useTheme()
+  const wait = isPaper ? 850 : 0
 
   useEffect(() => {
     if (!run || REDUCED_MOTION) return undefined
-    const raf = requestAnimationFrame(() => setBits(makeBits()))
-    const timer = setTimeout(() => setBits(null), 3400)
+    let raf = 0
+    const start = setTimeout(() => {
+      raf = requestAnimationFrame(() => setBits(makeBits()))
+    }, wait)
+    const timer = setTimeout(() => setBits(null), 3400 + wait)
     return () => {
+      clearTimeout(start)
       cancelAnimationFrame(raf)
       clearTimeout(timer)
     }
+    // Switching theme mid-burst must not start a second one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run])
 
   if (!bits) return null

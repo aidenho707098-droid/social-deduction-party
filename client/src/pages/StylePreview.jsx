@@ -82,7 +82,7 @@ function SampleLobby({ theme, onTheme }) {
         <ul className="player-list">
           {PLAYERS.slice(0, count).map((p) => (
             <li key={p.id} className="player-item">
-              <PlayerAvatar color={p.color} seed={p.id} size={38} />
+              <PlayerAvatar color={p.color} seed={p.id} size={38} blink />
               {p.name}
               {p.id === ME && ' (you)'}
             </li>
@@ -201,7 +201,7 @@ function SampleVote() {
   }
 
   return (
-    <div className="screen" data-timed="true">
+    <div className="screen">
       <h1 className="title">Who&apos;s the Imposter?</h1>
       <div className="wyr-timer">
         <div className={`wyr-timer-fill ${left <= 5 ? 'low' : ''}`} style={{ width: `${(left / VOTE_SECONDS) * 100}%` }} />
@@ -284,7 +284,7 @@ function SampleScores() {
               </div>
             )}
           </RevealCard>
-          <LateConfetti key={`c${win}`} delay={isPaper ? 850 : 0} />
+          <Confetti key={`c${win}`} run />
         </>
       )}
       <div className="wyr-board" ref={board}>
@@ -305,15 +305,6 @@ function SampleScores() {
   )
 }
 
-function LateConfetti({ delay }) {
-  const [run, setRun] = useState(false)
-  useEffect(() => {
-    const t = setTimeout(() => setRun(true), delay)
-    return () => clearTimeout(t)
-  }, [delay])
-  return <Confetti run={run} />
-}
-
 function Pieces() {
   const { isPaper } = useTheme()
   const [pill, setPill] = useState('One')
@@ -326,7 +317,7 @@ function Pieces() {
         <div className="sprev-grid">
           {['idle', 'waiting', 'nervous', 'happy', 'sad'].map((e, i) => (
             <span key={e} className="sprev-face">
-              <PlayerAvatar color={PLAYER_COLORS[i].id} seed={`sample-${i}`} expression={e} size={52} />
+              <PlayerAvatar color={PLAYER_COLORS[i].id} seed={`sample-${i}`} expression={e} size={52} blink />
               {e}
             </span>
           ))}

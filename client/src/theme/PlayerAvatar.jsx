@@ -9,6 +9,9 @@ import { useTheme } from './themeContext'
 // everyone at the table can already see (has voted, has won, is the public
 // front-runner), never anything from this client's private role: a face is
 // visible to anyone glancing at the phone.
+//
+// `blink` is for screens with no clock running (lobby, waiting, results).
+// Extra props (onColor, title) go to the Classic dot.
 export default function PlayerAvatar({
   color,
   seed = '',
@@ -16,10 +19,12 @@ export default function PlayerAvatar({
   size = 34,
   className = '',
   dotClassName = '',
+  blink = false,
+  ...dotProps
 }) {
   const { isPaper } = useTheme()
-  if (!isPaper) return <PlayerDot color={color} className={dotClassName} />
-  return <PaperFace color={color} seed={seed} expression={expression} size={size} className={className} />
+  if (!isPaper) return <PlayerDot color={color} className={dotClassName} {...dotProps} />
+  return <PaperFace color={color} seed={seed} expression={expression} size={size} className={`${blink ? 'pface-blinks' : ''} ${className}`} />
 }
 
 // Same player, same face, on every device: picked from the player id.

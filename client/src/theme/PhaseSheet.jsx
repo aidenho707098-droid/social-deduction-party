@@ -4,7 +4,8 @@ import { useTheme } from './themeContext'
 
 // A paper sheet that slides across when `phaseKey` changes. The new phase is
 // already mounted underneath and the sheet ignores the pointer, so nothing
-// waits for it: timers run and taps land. Classic renders nothing.
+// waits for it: timers run and taps land. Classic renders nothing, and so
+// does the first real key after null (arriving or reloading isn't a phase).
 export default function PhaseSheet({ phaseKey, color = '#5b3e99' }) {
   const { isPaper } = useTheme()
   const [seen, setSeen] = useState(phaseKey)
@@ -12,7 +13,7 @@ export default function PhaseSheet({ phaseKey, color = '#5b3e99' }) {
 
   if (seen !== phaseKey) {
     setSeen(phaseKey)
-    if (isPaper) setRun((n) => n + 1)
+    if (isPaper && seen != null) setRun((n) => n + 1)
   }
 
   useEffect(() => {

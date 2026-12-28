@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-// Renders a number that briefly counts up to `value` — from 0 on mount,
+// Renders a number that briefly counts up to `value` — from `from` (0) on mount,
 // from its previous value on later changes — so scores and leaderboard
 // totals feel like they land rather than blink into place. Quick
 // (~450ms, easeOutCubic) and snaps instantly under reduced-motion.
@@ -10,10 +10,10 @@ const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-export default function CountUp({ value }) {
+export default function CountUp({ value, from: start = 0 }) {
   const target = Number(value) || 0
-  const [shown, setShown] = useState(0)
-  const fromRef = useRef(0)
+  const [shown, setShown] = useState(start)
+  const fromRef = useRef(start)
 
   useEffect(() => {
     const from = fromRef.current
