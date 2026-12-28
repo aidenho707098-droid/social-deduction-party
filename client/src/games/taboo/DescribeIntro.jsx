@@ -1,4 +1,5 @@
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
+import PaperScene from '../../theme/PaperScene'
 import { playerColorMap } from '../../playerColors'
 
 // The pre-round beat. The Describer sees only that they're up — the secret
@@ -22,6 +23,7 @@ export default function DescribeIntro({ game, players, myRole, isHost, onStart }
   if (amDescriber) {
     return (
       <div className="screen center">
+        <PaperScene gameId={game.id} />
         {roundLine}
 
         <div className="role-card taboo-secret-card">
@@ -42,12 +44,13 @@ export default function DescribeIntro({ game, players, myRole, isHost, onStart }
 
   return (
     <div className="screen center">
+      <PaperScene gameId={game.id} />
       {roundLine}
 
       <div className="role-card taboo-guesser-card">
         <div className="role-card-icon">👂</div>
         <h2>
-          <PlayerDot color={colorById[game.describerId]} className="player-cdot-inline" />
+          <InlineAvatar color={colorById[game.describerId]} seed={game.describerId} size={34} />
           {describerName} is describing
         </h2>
         <p>Get ready to type your guess the second you think you know it.</p>

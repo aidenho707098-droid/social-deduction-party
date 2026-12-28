@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
 import { playerColorMap } from '../../playerColors'
 import { VotedIndicator } from '../../VotedIndicator'
 import { useSound } from '../../sound/SoundContext'
@@ -46,7 +46,7 @@ export default function VoteScreen({ game, players, myId, myRole, onVote }) {
                 className={`vote-btn ${selected ? 'vote-btn-selected' : ''}`}
                 onClick={() => pick(id)}
               >
-                <PlayerDot color={colorById[id]} className="player-cdot-inline" />
+                <InlineAvatar color={colorById[id]} seed={id} size={36} />
                 {p?.name ?? 'Unknown'}
               </button>
             </li>

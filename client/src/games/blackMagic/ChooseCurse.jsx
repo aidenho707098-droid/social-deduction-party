@@ -1,3 +1,5 @@
+import PaperScene from '../../theme/PaperScene'
+
 export default function ChooseCurse({ game, players, myId, myRole, onChoose }) {
   const nameById = Object.fromEntries(players.map((p) => [p.id, p.name]))
   const iAmWitch = myId === game.witchId
@@ -7,6 +9,7 @@ export default function ChooseCurse({ game, players, myId, myRole, onChoose }) {
   if (!iAmWitch) {
     return (
       <div className="screen">
+        <PaperScene gameId={game.id} />
         <p className="wyr-round">
           Round {game.roundIndex + 1} of {game.totalRounds}
         </p>

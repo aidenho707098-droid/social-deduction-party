@@ -1,7 +1,11 @@
 import { useEffect } from 'react'
 import Spectrum from './Spectrum'
-import CountUp from '../CountUp'
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
+import OutcomeCard from '../../theme/OutcomeCard'
+import RevealCard from '../../theme/RevealCard'
+import ThemedPoints from '../../theme/ThemedPoints'
+import { AFTER_REVEAL_MS } from '../../theme/useRankSlide'
+import { useScoreSlide } from '../../theme/useScoreSlide'
 import { playerColorMap } from '../../playerColors'
 import { useSound } from '../../sound/SoundContext'
 
@@ -34,11 +38,13 @@ export default function RoundReveal({ game, players = [], myId, isHost, onNext }
     return (
       <div className="screen">
         <p className="wyr-round">Round {game.roundIndex + 1} — skipped</p>
-        <div className="outcome-banner outcome-lose">
-          <div className="outcome-icon">⏭️</div>
-          <div className="outcome-title">No clue this round</div>
-          <div className="outcome-subtitle">Nobody scored — on to the next one.</div>
-        </div>
+        <OutcomeCard
+          round
+          win={false}
+          icon="⏭️"
+          title="No clue this round"
+          subtitle="Nobody scored — on to the next one."
+        />
         <Leaderboard game={game} nameOf={nameOf} colorById={colorById} myId={myId} />
         {isHost ? (
           <button className="btn btn-primary" onClick={onNext}>
@@ -65,14 +71,26 @@ export default function RoundReveal({ game, players = [], myId, isHost, onNext }
     <div className="screen">
       <p className="wyr-round">Round {game.roundIndex + 1} results</p>
 
-      <div className="wv-reveal-head">
-        <span className="wv-clue-cat">{r.category}</span>
-        <p className="wv-clue-text">"{r.clue}"</p>
-        <span className="wv-clue-by">
-          <PlayerDot color={colorById[r.clueGiverId]} className="player-cdot-inline" />
-          {nameOf(r.clueGiverId)} was aiming for <strong>{r.target}</strong>
-        </span>
-      </div>
+      <RevealCard
+        hold
+        revealKey={game.roundIndex}
+        tone="coral"
+        classic={
+          <div className="wv-reveal-head">
+            <span className="wv-clue-cat">{r.category}</span>
+            <p className="wv-clue-text">"{r.clue}"</p>
+            <span className="wv-clue-by">
+              <InlineAvatar color={colorById[r.clueGiverId]} seed={r.clueGiverId} size={24} />
+              {nameOf(r.clueGiverId)} was aiming for <strong>{r.target}</strong>
+            </span>
+          </div>
+        }
+      >
+        <p>{r.category}</p>
+        <h2>"{r.clue}"</h2>
+        <p>{nameOf(r.clueGiverId)} was aiming for</p>
+        <div className="preveal-big">{r.target}</div>
+      </RevealCard>
 
       <Spectrum
         min={r.min}
@@ -93,7 +111,11 @@ export default function RoundReveal({ game, players = [], myId, isHost, onNext }
               className={`wyr-board-row ${row.playerId === myId ? 'wyr-me' : ''}`}
             >
               <span>
-                <PlayerDot color={colorById[row.playerId]} className="player-cdot-inline" />
+                <InlineAvatar
+                  color={colorById[row.playerId]}
+                  seed={row.playerId}
+                  expression={row.points > 0 ? 'happy' : 'sad'}
+                />
                 {nameOf(row.playerId)}
               </span>
               <span className={`wv-guess-chip wv-guess-${row.cls}`}>
@@ -105,7 +127,7 @@ export default function RoundReveal({ game, players = [], myId, isHost, onNext }
           ))}
           <div className={`wyr-board-row wv-giver-row ${r.clueGiverId === myId ? 'wyr-me' : ''}`}>
             <span>
-              <PlayerDot color={colorById[r.clueGiverId]} className="player-cdot-inline" />
+              <InlineAvatar color={colorById[r.clueGiverId]} seed={r.clueGiverId} expression={r.giverPoints > 0 ? 'happy' : 'sad'} />
               {nameOf(r.clueGiverId)} <span className="hint">Clue-Giver</span>
             </span>
             <span className="wv-cls-tag">
@@ -132,22 +154,31 @@ export default function RoundReveal({ game, players = [], myId, isHost, onNext }
 }
 
 function Leaderboard({ game, nameOf, colorById, myId }) {
+  const r = game.result
+  const gained = Object.fromEntries(r.rows.map((row) => [row.playerId, row.points]))
+  gained[r.clueGiverId] = r.giverPoints
+  const board = useScoreSlide(game.scores, (id) => gained[id], {
+    firstRound: game.roundIndex === 0,
+    delay: AFTER_REVEAL_MS,
+  })
+
   return (
     <div>
       <span className="label">Leaderboard</span>
-      <div className="wyr-board">
+      <div className="wyr-board" ref={board.ref}>
         {game.scores.map((s, i) => (
           <div
             key={s.playerId}
+            data-rank-id={s.playerId}
             className={`wyr-board-row ${s.playerId === myId ? 'wyr-me' : ''}`}
           >
             <span className="wyr-board-rank">{i + 1}</span>
             <span>
-              <PlayerDot color={colorById[s.playerId]} className="player-cdot-inline" />
+              <InlineAvatar color={colorById[s.playerId]} seed={s.playerId} blink />
               {nameOf(s.playerId)}
             </span>
             <span className="wyr-board-score">
-              <CountUp value={s.score} />
+              <ThemedPoints value={s.score} from={board.before(s)} delay={AFTER_REVEAL_MS} classicCounts />
             </span>
           </div>
         ))}

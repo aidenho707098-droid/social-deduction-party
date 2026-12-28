@@ -1,4 +1,4 @@
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
 import { playerColorMap } from '../../playerColors'
 
 // A compact, numbered legend of the turn order. The shared drawing is built
@@ -15,7 +15,7 @@ export default function TurnAttribution({ game, players, myId }) {
       {game.turnOrder.map((pid, i) => (
         <span key={pid} className="fa-attribution-chip">
           <span className="fa-attribution-rank">{i + 1}</span>
-          <PlayerDot color={colorById[pid]} className="player-cdot-inline" />
+          <InlineAvatar color={colorById[pid]} seed={pid} size={24} />
           {nameById[pid] ?? 'Unknown'}
           {pid === myId && ' (you)'}
         </span>

@@ -352,7 +352,7 @@ html[data-theme='paper'] body {
 [data-theme='paper'] .banner { background: #e6def5; box-shadow: var(--shadow-sm); }
 
 /* --- Bars move by sliding a full-width fill, not by changing width. --- */
-[data-theme='paper'] :is(.wyr-timer-fill, .wyr-bar-fill)[style*='--pct'] {
+[data-theme='paper'] :is(.wyr-timer-fill, .wyr-bar-fill, .fa-ink-fill)[style*='--pct'] {
   width: 100% !important;
   transform: translateX(calc(var(--pct) - 100%));
   transition: transform 1s linear;
@@ -395,6 +395,110 @@ html[data-theme='paper'] body {
 [data-theme='paper'] .word-peek-toggle { border-style: solid; background: var(--surface); box-shadow: var(--shadow-sm); }
 [data-theme='paper'] .player-item-active { background: #e6def5; box-shadow: 3px 3px 0 var(--violet); }
 [data-theme='paper'] .player-item-imposter { box-shadow: 3px 3px 0 var(--paper-edge-coral); }
+
+/* --- Role and result cards that don't flip: flat, like the ones that do. --- */
+[data-theme='paper'] .role-card { box-shadow: 5px 5px 0 var(--paper-edge-violet); overflow-wrap: anywhere; }
+[data-theme='paper'] .role-card p { opacity: 1; }
+[data-theme='paper'] :is(.role-card-crew, .taboo-secret-card) { background: var(--violet); }
+[data-theme='paper'] .role-card-imposter { background: var(--coral); color: var(--ink); box-shadow: 5px 5px 0 var(--paper-edge-coral); }
+[data-theme='paper'] .taboo-guesser-card { background: var(--gold); color: var(--ink); box-shadow: 5px 5px 0 #a87410; }
+[data-theme='paper'] .role-card h2:has(> .pface-inline) { justify-content: center; }
+
+/* The "Step X of Y" note gets its own strip instead of covering the heading. */
+[data-theme='paper'] .wt-badge ~ .screen { padding-top: 48px; }
+
+/* Name, guess and points don't fit side by side on a phone: the guess goes on
+   a line of its own rather than breaking the name mid-word. */
+@media (max-width: 480px) {
+  [data-theme='paper'] .wyr-board-row:has(> .emoji-guess-text, > .wv-cls-tag:nth-child(2)) { flex-wrap: wrap; row-gap: 2px; }
+  [data-theme='paper'] .wyr-board-row > .pface-inline:first-child { flex-shrink: 0; }
+  [data-theme='paper'] .wyr-board-row:has(> .emoji-guess-text) > span:nth-child(2),
+  [data-theme='paper'] .wv-giver-row > span:first-child { flex: 1 1 60%; }
+  [data-theme='paper'] .wyr-board-row > .emoji-guess-text,
+  [data-theme='paper'] .wv-giver-row > .wv-cls-tag { order: 3; flex: 1 1 100%; max-width: 100%; padding-left: 60px; white-space: normal; overflow-wrap: anywhere; }
+  [data-theme='paper'] .wv-giver-row > .wv-cls-tag { padding-left: 34px; }
+}
+[data-theme='paper'] .emoji-verdict { font-size: 13px; line-height: 1.3; width: 20px; }
+
+/* --- Black Magic --- */
+[data-theme='paper'] .bm-stopwatch-near { color: var(--coral-ink); }
+[data-theme='paper'] :is(.bm-witch-banner, .bm-curse-card) { background: #e6def5; border-color: transparent; box-shadow: 4px 4px 0 var(--violet); }
+[data-theme='paper'] .bm-curse-reveal { background: var(--surface); box-shadow: var(--shadow-md); }
+[data-theme='paper'] :is(.bm-curse-cat-physical, .bm-choose-tag-physical) { background: var(--coral); color: var(--ink); }
+[data-theme='paper'] :is(.bm-curse-cat, .bm-choose-tag) { transform: rotate(var(--tilt-a)); }
+[data-theme='paper'] .bm-choose-card { border-color: transparent; transition: transform var(--dur-press) ease-out; }
+[data-theme='paper'] .bm-choose-card:active { transform: var(--press-tile); box-shadow: none; }
+[data-theme='paper'] :is(.bm-pick-btn, .bm-award-btn) { justify-content: center; overflow-wrap: anywhere; }
+[data-theme='paper'] .bm-hint-feed { border-style: solid; border-color: transparent; background: #e6def5; }
+[data-theme='paper'] .bm-hint-item { border-color: transparent; }
+[data-theme='paper'] .bm-hint-item-new { box-shadow: 3px 3px 0 var(--violet); animation: paper-drop var(--dur-3) var(--ease-out) both; }
+[data-theme='paper'] .bm-hint-badge { color: var(--ink); transform: rotate(var(--tilt-c)); }
+
+/* --- Taboo --- */
+[data-theme='paper'] .taboo-describer-panel { border-color: transparent; }
+[data-theme='paper'] .taboo-secret-strip { border-color: transparent; background: #dccff2; overflow-wrap: anywhere; }
+[data-theme='paper'] .taboo-secret-label { color: var(--violet-ink); }
+[data-theme='paper'] :is(.taboo-forbidden-chip, .taboo-drop-alert) { color: var(--ink); }
+[data-theme='paper'] .taboo-forbidden-chip { transform: rotate(-1deg); }
+[data-theme='paper'] .taboo-forbidden-chip:nth-child(even) { transform: rotate(1.5deg); }
+
+/* --- Wavelength. The track is a size container, so 1cqw is 1% of its width
+   and a marker can be placed with a transform alone. --- */
+[data-theme='paper'] :is(.wv-clue-card, .wv-reveal-head) { border-color: transparent; overflow-wrap: anywhere; }
+[data-theme='paper'] .wv-giver-row { background: #e6def5; }
+[data-theme='paper'] .wv-giver-row > span:first-child .hint { margin-left: 6px; }
+[data-theme='paper'] :is(.wv-guess-chip, .wv-cls-tag) { flex-shrink: 0; }
+[data-theme='paper'] .wv-track { container-type: inline-size; box-shadow: var(--shadow-sm); }
+[data-theme='paper'] :is(.wv-pick, .wv-needle) {
+  left: 0 !important;
+  transform: translateX(calc(var(--at) * 1cqw - 50%));
+}
+/* Room for the needle's number between the labels and the track. */
+[data-theme='paper'] .wv-spectrum:has(.wv-needle) .wv-poles { margin-bottom: 42px; }
+[data-theme='paper'] .wv-pick { transition: transform 120ms ease-out; }
+[data-theme='paper'] .wv-needle-glides { transition: transform 550ms var(--ease-bounce) !important; }
+[data-theme='paper'] .preveal-hold ~ .wv-spectrum .wv-needle-glides { transition-delay: 1100ms !important; }
+[data-theme='paper'] .wv-guess-marker { box-shadow: 2px 2px 0 rgba(36, 31, 51, 0.28); }
+[data-theme='paper'] .preveal-hold ~ .wv-spectrum .wv-guess-marker { transition-delay: calc(1250ms + var(--i) * 70ms) !important; }
+/* Initials sit under the marker on ink: white on a pale player colour isn't
+   readable. Two rows, so neighbours don't cover each other. */
+[data-theme='paper'] .wv-guess-label {
+  position: absolute;
+  top: 26px;
+  padding: 1px 4px;
+  font-size: 10px;
+  line-height: 1.3;
+  background: var(--ink);
+  border-radius: 5px 2px 5px 2px;
+  text-shadow: none;
+}
+[data-theme='paper'] .wv-guess-marker:nth-child(even) .wv-guess-label { top: 42px; }
+[data-theme='paper'] .wv-spectrum:has(.wv-guess-marker) { margin-bottom: 38px; }
+
+/* --- Fake Artist --- */
+[data-theme='paper'] :is(.fa-role-imposter, .fa-role-artist, .fa-attribution-chip, .fa-guess-box) { border-color: transparent; }
+[data-theme='paper'] .fa-role-artist { background: #e6def5; }
+[data-theme='paper'] .fa-ink-fill[style*='--pct'] { transition: transform 90ms linear; }
+[data-theme='paper'] .fa-canvas-note { color: var(--ink); }
+[data-theme='paper'] .fa-attribution-chip { max-width: 100%; box-shadow: 2px 2px 0 var(--paper-edge); overflow-wrap: anywhere; }
+[data-theme='paper'] .fa-attribution-rank { flex-shrink: 0; }
+[data-theme='paper'] :is(.fa-turn-tag, .taboo-placing) { flex-shrink: 0; white-space: nowrap; }
+[data-theme='paper'] .fa-vote-meter { min-width: 28px; }
+[data-theme='paper'] .fa-toolbar { gap: 0 12px; }
+[data-theme='paper'] :is(.fa-zoom-controls, .fa-toolbar) .btn { min-height: 44px; min-width: 44px; }
+/* Small drawing tools: 44px apart, each with a 44px target. */
+[data-theme='paper'] .fa-swatches { flex-wrap: wrap; justify-content: center; gap: 16px; padding: 8px; }
+[data-theme='paper'] .fa-widths { gap: 14px; padding: 8px 7px; }
+[data-theme='paper'] :is(.fa-swatch, .fa-width) { position: relative; }
+[data-theme='paper'] :is(.fa-swatch, .fa-width)::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
 
 /* --- Faces sitting inside a run of text --- */
 .pface-inline { margin-right: 8px; }
@@ -506,7 +610,8 @@ html[data-theme='paper'] body {
   .preveal-playing .preveal-card { animation: paper-fade 200ms ease-out; }
   .preveal-playing .preveal-back { display: none; }
   .preveal-hold.preveal-playing ~ * { animation: paper-fade 200ms ease-out; }
-  [data-theme='paper'] :is(.wyr-timer-fill, .wyr-bar-fill)[style*='--pct'] { transition: none; }
+  [data-theme='paper'] :is(.wyr-timer-fill, .wyr-bar-fill, .fa-ink-fill)[style*='--pct'],
+  [data-theme='paper'] :is(.wv-pick, .wv-needle-glides, .wv-guess-marker) { transition: none !important; }
   [data-theme='paper'] .screen,
   [data-theme='paper'] :is(.banner, .tour-anim-in, .tour-anim-in-slow) { animation: paper-fade 200ms ease-out !important; }
   [data-theme='paper'] :is(.btn, .pill, .vote-btn, .stepper-btn, .tpick-card),

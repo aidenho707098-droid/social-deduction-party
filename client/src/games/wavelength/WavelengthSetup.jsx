@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import HowToPlay from '../HowToPlay'
+import PaperScene from '../../theme/PaperScene'
 import { catalogEntry } from '../catalog'
 import NumberStepper from '../NumberStepper'
 import { ROUND_MIN, ROUND_MAX, ROUND_DEFAULT, clampRounds } from '../roundConfig'
@@ -13,6 +14,7 @@ export default function WavelengthSetup({ gameId, playerCount, saved, onStart, o
 
   return (
     <div className="screen setup-screen">
+      <PaperScene gameId={gameId} />
       <h1 className="title">Wavelength</h1>
       <HowToPlay gameId={gameId} />
       <p className="hint hint-block">

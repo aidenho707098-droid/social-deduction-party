@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import HowToPlay from '../HowToPlay'
+import PaperScene from '../../theme/PaperScene'
 import { catalogEntry } from '../catalog'
 import NumberStepper from '../NumberStepper'
 import AiCustomOption from '../AiCustomOption'
@@ -82,6 +83,7 @@ export default function FakeArtistSetup({
 
   return (
     <div className="screen setup-screen">
+      <PaperScene gameId={gameId} />
       <h1 className="title">Fake Artist</h1>
       <HowToPlay gameId={gameId} />
       <p className="hint hint-block">

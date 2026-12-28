@@ -1,5 +1,8 @@
 import { useState } from 'react'
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
+import OutcomeCard from '../../theme/OutcomeCard'
+import ThemedPoints from '../../theme/ThemedPoints'
+import { useRankSlide } from '../../theme/useRankSlide'
 import { playerColorMap } from '../../playerColors'
 import SharedCanvas from './SharedCanvas'
 
@@ -17,6 +20,8 @@ export default function RevealScreen({
   const r = game.result
   const [guess, setGuess] = useState('')
   const [sent, setSent] = useState(false)
+  // The word guess can still change the standings while this screen is up.
+  const boardRef = useRankSlide(game.scores.map((s) => s.playerId))
 
   if (!r) return <div className="screen center"><p className="hint">Tallying votes…</p></div>
 
@@ -35,13 +40,18 @@ export default function RevealScreen({
 
   return (
     <div className="screen">
-      <div className={`outcome-banner ${r.caught ? 'outcome-win' : 'outcome-lose'}`}>
-        <div className="outcome-icon">{r.caught ? '🎯' : '🎭'}</div>
-        <div className="outcome-title">{r.caught ? 'Caught!' : 'Got away with it'}</div>
-        <div className="outcome-subtitle">
-          The Fake Artist was <strong>{impName}</strong>
-        </div>
-      </div>
+      <OutcomeCard
+        round
+        win={r.caught}
+        icon={r.caught ? '🎯' : '🎭'}
+        title={r.caught ? 'Caught!' : 'Got away with it'}
+        subtitle={
+          <>
+            The Fake Artist was <strong>{impName}</strong>
+          </>
+        }
+        faces={[{ id: r.imposterId, color: colorById[r.imposterId], expression: r.caught ? 'sad' : 'happy' }]}
+      />
 
       <SharedCanvas src={game.canvas} />
 
@@ -66,7 +76,7 @@ export default function RevealScreen({
               <div key={pid} className={`wyr-board-row ${pid === myId ? 'wyr-me' : ''}`}>
                 <span className={`emoji-verdict ${isImp ? 'ok' : 'no'}`}>{isImp ? '🎭' : ''}</span>
                 <span>
-                  <PlayerDot color={colorById[pid]} className="player-cdot-inline" />
+                  <InlineAvatar color={colorById[pid]} seed={pid} expression={isImp === r.caught ? 'sad' : 'happy'} />
                   {nameById[pid] ?? 'Unknown'}
                 </span>
                 <span className="fa-vote-meter">
@@ -128,15 +138,17 @@ export default function RevealScreen({
 
       <div>
         <span className="label">Leaderboard</span>
-        <div className="wyr-board">
+        <div className="wyr-board" ref={boardRef}>
           {game.scores.map((s, i) => (
-            <div key={s.playerId} className={`wyr-board-row ${s.playerId === myId ? 'wyr-me' : ''}`}>
+            <div key={s.playerId} data-rank-id={s.playerId} className={`wyr-board-row ${s.playerId === myId ? 'wyr-me' : ''}`}>
               <span className="wyr-board-rank">{i + 1}</span>
               <span>
-                <PlayerDot color={colorById[s.playerId]} className="player-cdot-inline" />
+                <InlineAvatar color={colorById[s.playerId]} seed={s.playerId} blink />
                 {nameById[s.playerId] ?? 'Unknown'}
               </span>
-              <span className="wyr-board-score">{s.score}</span>
+              <span className="wyr-board-score">
+                <ThemedPoints value={s.score} from={s.score} />
+              </span>
             </div>
           ))}
         </div>

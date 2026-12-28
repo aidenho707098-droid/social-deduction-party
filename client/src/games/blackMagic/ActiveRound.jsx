@@ -1,6 +1,6 @@
 import Stopwatch from './Stopwatch'
 import HintFeed from './HintFeed'
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
 
 export default function ActiveRound({ game, players, myId, myRole, isHost, onAward, onReveal, onGiveUp }) {
   const nameById = Object.fromEntries(players.map((p) => [p.id, p.name]))
@@ -51,7 +51,11 @@ export default function ActiveRound({ game, players, myId, myRole, isHost, onAwa
                     onClick={() => onAward(p.id)}
                     disabled={p.connected === false || gaveUp}
                   >
-                    <PlayerDot color={p.colorHex ?? p.color} className="player-cdot-inline" />
+                    <InlineAvatar
+                      color={p.colorHex ?? p.color}
+                      seed={p.id}
+                      expression={gaveUp ? 'sad' : p.connected === false ? 'waiting' : 'idle'}
+                    />
                     {p.name}
                     {p.connected === false ? ' (disconnected)' : gaveUp ? ' (gave up)' : ''}
                   </button>

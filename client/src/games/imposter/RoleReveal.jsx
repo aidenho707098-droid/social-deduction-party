@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useKeptRole } from '../useKeptRole'
 import PaperScene from '../../theme/PaperScene'
 import RevealCard from '../../theme/RevealCard'
 
@@ -8,12 +8,7 @@ export default function RoleReveal({ gameId, myRole, isHost, onStartTurns }) {
   // separate messages, so there's a beat where we know a round has begun
   // but haven't been told our own role yet. Showing nothing here — rather
   // than falling through to a guessed default — is what keeps this safe.
-  //
-  // Once told, keep it for as long as this screen is up: another update
-  // (someone reconnecting) clears it for a moment and must not re-deal it.
-  const [known, setKnown] = useState(myRole)
-  if (myRole && myRole !== known) setKnown(myRole)
-  const role = myRole ?? known
+  const role = useKeptRole(myRole)
   const isImposter = role?.role === 'imposter'
 
   return (

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
 import { playerColorMap } from '../../playerColors'
 import { useSound } from '../../sound/SoundContext'
 import SharedCanvas from './SharedCanvas'
 import { DRAW_W, DRAW_H, INK_LIMIT, inkFraction, inkExhausted, clampMove } from './inkModel'
+import TimerBar from '../TimerBar'
 
 const PALETTE = ['#241f33', '#e5484d', '#2f6fed', '#2e9e5b', '#f2820b']
 const WIDTHS = [
@@ -290,9 +291,7 @@ export default function DrawTurn({ game, players, myId, myRole, isHost, onSubmit
         Round {game.roundIndex + 1} of {game.totalRounds}
         <span className="emoji-cat">{game.category}</span>
       </p>
-      <div className="wyr-timer">
-        <div className={`wyr-timer-fill ${secondsLeft <= 5 ? 'low' : ''}`} style={{ width: `${pct}%` }} />
-      </div>
+      <TimerBar pct={pct} low={secondsLeft <= 5} />
       <p className="hint center-text">
         {timeUp ? "Time's up" : `${secondsLeft}s`} · turn {game.turnNumber} of {game.turnCount}
       </p>
@@ -311,7 +310,7 @@ export default function DrawTurn({ game, players, myId, myRole, isHost, onSubmit
           <div className="fa-ink-bar">
             <div
               className={`fa-ink-fill ${frac <= 0.25 ? 'low' : ''}`}
-              style={{ width: `${frac * 100}%` }}
+              style={{ width: `${frac * 100}%`, '--pct': `${frac * 100}%` }}
             />
           </div>
         </div>
@@ -439,7 +438,7 @@ export default function DrawTurn({ game, players, myId, myRole, isHost, onSubmit
             <div key={pid} className={`wyr-board-row ${active ? 'wyr-me' : ''}`}>
               <span className="wyr-board-rank">{i + 1}</span>
               <span>
-                <PlayerDot color={colorById[pid]} className="player-cdot-inline" />
+                <InlineAvatar color={colorById[pid]} seed={pid} expression={active ? 'happy' : 'waiting'} />
                 {nameById[pid] ?? 'Unknown'}
                 {pid === myId && ' (you)'}
               </span>

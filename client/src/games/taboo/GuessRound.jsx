@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSound } from '../../sound/SoundContext'
 import { HOST_GRACE_SECONDS } from '../timing'
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
 import { playerColorMap } from '../../playerColors'
+import TimerBar from '../TimerBar'
 
 function ordinal(n) {
   const s = ['th', 'st', 'nd', 'rd']
@@ -158,12 +159,7 @@ export default function GuessRound({ game, players, myId, myRole, isHost, onGues
         {game.categoryName && <span className="emoji-cat">{game.categoryName}</span>}
       </p>
 
-      <div className="wyr-timer">
-        <div
-          className={`wyr-timer-fill ${secondsLeft <= 15 ? 'low' : ''}`}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
+      <TimerBar pct={pct} low={secondsLeft <= 15} />
       <p className="hint center-text">
         {timeUp ? "Time's up" : `${secondsLeft}s left`} · {solvedIds.length}/
         {game.guesserCount} got it
@@ -216,7 +212,11 @@ export default function GuessRound({ game, players, myId, myRole, isHost, onGues
                             : ''}
                     </span>
                     <span>
-                      <PlayerDot color={colorById[p.id]} className="player-cdot-inline" />
+                      <InlineAvatar
+                        color={colorById[p.id]}
+                        seed={p.id}
+                        expression={place ? 'happy' : gaveUpIds.includes(p.id) ? 'sad' : 'waiting'}
+                      />
                       {p.name}
                     </span>
                     {place > 0 && (
@@ -301,7 +301,7 @@ export default function GuessRound({ game, players, myId, myRole, isHost, onGues
               >
                 <span className="taboo-placing">{ordinal(i + 1)}</span>
                 <span>
-                  <PlayerDot color={colorById[pid]} className="player-cdot-inline" />
+                  <InlineAvatar color={colorById[pid]} seed={pid} expression="happy" />
                   {nameById[pid] ?? 'Unknown'}
                 </span>
               </div>

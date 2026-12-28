@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import TimerBar from '../TimerBar'
 
 function format(ms) {
   const total = Math.floor(ms / 1000)
@@ -36,12 +37,7 @@ export default function Stopwatch({ elapsedMs, limitMs }) {
       <div className={`bm-stopwatch ${nearLimit ? 'bm-stopwatch-near' : ''}`}>
         {format(shown)}
       </div>
-      <div className="wyr-timer">
-        <div
-          className={`wyr-timer-fill ${nearLimit ? 'low' : ''}`}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
+      <TimerBar pct={pct} low={nearLimit} />
       <p className="hint">{format(limitMs)} limit</p>
     </div>
   )

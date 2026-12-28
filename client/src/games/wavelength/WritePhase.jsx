@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import Spectrum from './Spectrum'
 import NumberInput from './NumberInput'
+import PaperScene from '../../theme/PaperScene'
 import { useSound } from '../../sound/SoundContext'
+import TimerBar from '../TimerBar'
 
 const REASON_TEXT = {
   pole: (t) => `Your clue can't include "${t}" — that's one of the scale's ends.`,
@@ -89,6 +91,7 @@ export default function WritePhase({ game, myRole, isHost, onSubmitClue, onForce
   if (!wv) {
     return (
       <div className="screen">
+        <PaperScene gameId={game.id} />
         <p className="wyr-round">Wavelength</p>
         <h1 className="title waiting">Clue-Givers are writing…</h1>
         <Spectrum min={0} max={10} poleA="?" poleB="?" blurred />
@@ -110,6 +113,7 @@ export default function WritePhase({ game, myRole, isHost, onSubmitClue, onForce
   if (wv.done) {
     return (
       <div className="screen">
+        <PaperScene gameId={game.id} />
         <p className="wyr-round">Wavelength</p>
         <h1 className="title">Clues in ✓</h1>
         <Spectrum min={0} max={10} poleA="?" poleB="?" blurred />
@@ -135,12 +139,7 @@ export default function WritePhase({ game, myRole, isHost, onSubmitClue, onForce
         {multi ? `Your clue ${wv.clueNumber} of ${wv.clueCount}` : 'Write your clue'}
       </p>
 
-      <div className="wyr-timer">
-        <div
-          className={`wyr-timer-fill ${seconds <= 10 ? 'low' : ''}`}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
+      <TimerBar pct={pct} low={seconds <= 10} />
       <p className="hint">{timeUp ? "Time's up" : `${seconds}s left`}</p>
 
       <p className="wyr-prompt">{wv.category}</p>

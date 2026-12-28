@@ -1,4 +1,8 @@
-import { PlayerDot } from '../../PlayerDot'
+import InlineAvatar from '../../theme/InlineAvatar'
+import OutcomeCard from '../../theme/OutcomeCard'
+import ThemedPoints from '../../theme/ThemedPoints'
+import { AFTER_REVEAL_MS } from '../../theme/useRankSlide'
+import { useScoreSlide } from '../../theme/useScoreSlide'
 import { playerColorMap } from '../../playerColors'
 
 function format(ms) {
@@ -38,15 +42,20 @@ export default function RoundReveal({ game, players, myId, isHost, onNext }) {
     sub = 'The Witch left the game — no points this round'
   }
 
+  // Whose result it is: whoever lifted the Curse, or the Witch who kept it.
+  const starId = outcome === 'lifted' ? guesserId : outcome === 'unbroken' ? witchId : null
+  const faces = starId ? [{ id: starId, color: colorById[starId] }] : []
+
+  const board = useScoreSlide(game.scores, (id) => (id === witchId ? witchPts : id === guesserId ? playerPts : 0), {
+    firstRound: game.roundIndex === 0,
+    delay: AFTER_REVEAL_MS,
+  })
+
   return (
     <div className="screen">
       <p className="wyr-round">Round {game.roundIndex + 1} result</p>
 
-      <div className={`outcome-banner ${won ? 'outcome-win' : 'outcome-lose'}`}>
-        <div className="outcome-icon">🔮</div>
-        <div className="outcome-title">{headline}</div>
-        <div className="outcome-subtitle">{sub}</div>
-      </div>
+      <OutcomeCard round win={won} icon="🔮" title={headline} subtitle={sub} faces={faces} />
 
       {curse?.text && (
         <div className="bm-curse-card bm-curse-reveal">
@@ -95,18 +104,21 @@ export default function RoundReveal({ game, players, myId, isHost, onNext }) {
 
       <div>
         <span className="label">Leaderboard</span>
-        <div className="wyr-board">
+        <div className="wyr-board" ref={board.ref}>
           {game.scores.map((s, i) => (
             <div
               key={s.playerId}
+              data-rank-id={s.playerId}
               className={`wyr-board-row ${s.playerId === myId ? 'wyr-me' : ''}`}
             >
               <span className="wyr-board-rank">{i + 1}</span>
               <span>
-                <PlayerDot color={colorById[s.playerId]} className="player-cdot-inline" />
+                <InlineAvatar color={colorById[s.playerId]} seed={s.playerId} blink />
                 {nameById[s.playerId] ?? 'Unknown'}
               </span>
-              <span className="wyr-board-score">{s.score}</span>
+              <span className="wyr-board-score">
+                <ThemedPoints value={s.score} from={board.before(s)} delay={AFTER_REVEAL_MS} />
+              </span>
             </div>
           ))}
         </div>

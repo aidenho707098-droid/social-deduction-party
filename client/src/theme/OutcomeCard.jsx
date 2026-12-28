@@ -11,12 +11,13 @@ import { useTheme } from './themeContext'
 //            with the people it is about; confetti on the winners' phones.
 //
 // `faces`: [{ id, color, expression }], public results only.
-export default function OutcomeCard({ gameId, win, icon, title, subtitle, faces = [] }) {
+// `round`: the same card for one round's result: no scene, no confetti.
+export default function OutcomeCard({ gameId, win, icon, title, subtitle, faces = [], round = false }) {
   const { isPaper } = useTheme()
   return (
     <>
-      {isPaper && <Confetti run={win} />}
-      <PaperScene gameId={gameId} />
+      {isPaper && !round && <Confetti run={win} />}
+      {!round && <PaperScene gameId={gameId} />}
       <RevealCard
         hold
         tone={win ? 'gold' : 'violet'}

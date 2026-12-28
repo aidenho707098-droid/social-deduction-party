@@ -3,6 +3,7 @@ import Spectrum from './Spectrum'
 import NumberInput from './NumberInput'
 import { useSound } from '../../sound/SoundContext'
 import { HOST_GRACE_SECONDS } from '../timing'
+import TimerBar from '../TimerBar'
 
 export default function GuessPhase({ game, players = [], myRole, myId, isHost, onGuess, onReveal }) {
   const scale = game.scale
@@ -98,9 +99,7 @@ export default function GuessPhase({ game, players = [], myRole, myId, isHost, o
 
   const timerBlock = (
     <>
-      <div className="wyr-timer">
-        <div className={`wyr-timer-fill ${seconds <= 5 ? 'low' : ''}`} style={{ width: `${pctTime}%` }} />
-      </div>
+      <TimerBar pct={pctTime} low={seconds <= 5} />
       <p className="hint">
         {timeUp ? "Time's up" : `${seconds}s left`} · {guessed}/{totalGuessers} guessed
       </p>

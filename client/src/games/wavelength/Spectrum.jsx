@@ -8,6 +8,9 @@ import { useEffect, useState } from 'react'
 //   pick     — a number; a hollow "your current guess" marker (guess input).
 //   guesses  — [{ id, value, color, label }]; dots that fade + drop into
 //              place with a stagger (reveal).
+//
+// Classic moves the markers with `left`; Paper reads --at (0 to 100) and moves
+// them with a transform, after the card above has flipped.
 //   blurred  — render the track only, poles hidden ("?") — used while the
 //              Clue-Giver is still writing and guessers know nothing yet.
 export default function Spectrum({
@@ -46,7 +49,7 @@ export default function Spectrum({
 
       <div className={`wv-track ${blurred ? 'wv-track-blur' : ''}`}>
         {pick != null && (
-          <div className="wv-pick" style={{ left: `${pct(pick)}%` }} aria-hidden="true" />
+          <div className="wv-pick" style={{ left: `${pct(pick)}%`, '--at': pct(pick) }} aria-hidden="true" />
         )}
 
         {guesses.map((g, i) => (
@@ -55,6 +58,7 @@ export default function Spectrum({
             className={`wv-guess-marker wv-guess-${g.cls ?? 'miss'}`}
             style={{
               left: `${pct(g.value)}%`,
+              '--i': i,
               opacity: shown ? 1 : 0,
               transform: shown ? 'translate(-50%, 0)' : 'translate(-50%, -10px)',
               transitionDelay: `${0.15 + i * 0.07}s`,
@@ -68,9 +72,10 @@ export default function Spectrum({
 
         {target != null && (
           <div
-            className="wv-needle"
+            className={`wv-needle ${animate ? 'wv-needle-glides' : ''}`}
             style={{
               left: `${targetPos}%`,
+              '--at': targetPos,
               transition: animate
                 ? 'left .55s cubic-bezier(.34, 1.4, .5, 1)'
                 : 'none',
