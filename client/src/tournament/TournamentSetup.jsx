@@ -24,6 +24,9 @@ export default function TournamentSetup({
   aiContent = {},
   aiEnabled = false,
   onGenerateContent,
+  ownContent = {},
+  onUseOwnCategory,
+  onRemoveOwnCategory,
   // Forwarded to Alphabet Soup / Hot Potato's category selector.
   customCategories = [],
   onCreateCategory,
@@ -101,6 +104,9 @@ export default function TournamentSetup({
           aiContent={aiContent}
           aiEnabled={aiEnabled}
           onGenerateContent={onGenerateContent}
+          ownContent={ownContent}
+          onUseOwnCategory={onUseOwnCategory}
+          onRemoveOwnCategory={onRemoveOwnCategory}
           customCategories={customCategories}
           onCreateCategory={onCreateCategory}
         />

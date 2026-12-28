@@ -27,6 +27,16 @@ import {
 import { getLanIp } from "./network.js";
 import { AI_GENERATORS, aiContentAvailable, hostFacingAiError, generateCustomCategory } from "./aiContent.js";
 import { checkAiHealth } from "./aiShared.js";
+import {
+  OWN_CATEGORY_GAMES,
+  validateOwnCategory,
+  reservedNameFor,
+  toGameBatch,
+  addOwnCategory,
+  removeOwnCategory,
+  ownContentFor,
+  publicOwnContent,
+} from "./ownCategory.js";
 import { timingSafeEqual } from "node:crypto";
 import { CATEGORIES as SOUP_BANK } from "./games/alphabetSoupBank.js";
 import { COMMON_LETTERS, categoryMapFor, resolveSelection } from "./games/categorySelection.js";
@@ -162,7 +172,10 @@ function aiCreateGameExtras(gameId, room) {
     return { customCategories: room.customCategories ?? [] };
   }
   const key = AI_CREATEGAME_KEY[gameId];
-  return key ? { [key]: aiContentFor(room, gameId) } : {};
+  // The host's own ("Make your own") lists ride in the same option as the
+  // AI batches — same shape, and their names can't collide (checked when
+  // each is added).
+  return key ? { [key]: [...aiContentFor(room, gameId), ...ownContentFor(room, gameId)] } : {};
 }
 
 // Alphabet Soup needs letter data for every custom category it's about to
@@ -234,6 +247,9 @@ function buildPublicRoom(room) {
       ]),
     ),
     aiContentEnabled: aiContentAvailable(),
+    // "Make your own" categories the host has selected in this room: per
+    // game, NAMES only — the lists never go to other players.
+    ownContent: publicOwnContent(room),
     // Alphabet Soup + Hot Potato custom categories (no letter data).
     customCategories: publicCustomCategories(room),
     // Bomb Squad: the pairs the host has rolled in the lobby (player ids).
@@ -1086,6 +1102,9 @@ io.on("connection", (socket) => {
     if (reserved.some((n) => n.toLowerCase() === raw.toLowerCase())) {
       return cb?.({ error: `"${raw}" is already a built-in option.` });
     }
+    if (ownContentFor(room, gameId).some((c) => c.name.toLowerCase() === raw.toLowerCase())) {
+      return cb?.({ error: `"${raw}" is already one of your own categories — pick another name.` });
+    }
 
     // Per-game cap (e.g. 5 Who Am I? themes), checked before spending a call.
     const existing = aiContentFor(room, gameId);
@@ -1127,6 +1146,43 @@ io.on("connection", (socket) => {
   //   { error, kind: "failed" }           AI unreachable — retry, or Add anyway
   // `force: true` is "Add anyway": no AI call; the 20 common letters, marked
   // unverified, counted as broad.
+  // --- "Make your own" categories (no AI) -------------------------------
+  // The host selected one of their saved lists on a setup screen; register
+  // it on the room so a game can draw from it. Validated again here. Acks
+  // { ok, name } (the cleaned name) or { error }.
+  socket.on("own_category_use", ({ code, gameId, name, entries } = {}, cb) => {
+    const room = getRoom(code);
+    if (!room) return cb?.({ error: "Room not found." });
+    if (!isRoomHost(room, socket)) return cb?.({ error: "Only the host can add categories." });
+    if (!OWN_CATEGORY_GAMES.includes(gameId)) {
+      return cb?.({ error: "That game doesn't support your own categories." });
+    }
+    // Who Am I? deals one identity per player per round.
+    const minEntries = gameId === "who-am-i" ? room.players.size : 0;
+    const v = validateOwnCategory({ name, entries }, { minEntries });
+    if (!v.ok) return cb?.({ error: v.error });
+    if (reservedNameFor(gameId, v.name)) {
+      return cb?.({ error: `“${v.name}” is already a built-in category here — rename yours.` });
+    }
+    if (aiContentFor(room, gameId).some((c) => c.name.toLowerCase() === v.name.toLowerCase())) {
+      return cb?.({ error: `This room already has an AI category called “${v.name}” — rename yours.` });
+    }
+    const added = addOwnCategory(room, gameId, toGameBatch(gameId, v));
+    if (added.error) return cb?.({ error: added.error });
+    broadcastRoom(room.code);
+    cb?.({ ok: true, name: v.name });
+  });
+
+  // The host deleted or renamed one of their lists: forget the old name in
+  // this room (all games). A game already running keeps what it drew.
+  socket.on("own_category_remove", ({ code, name } = {}, cb) => {
+    const room = getRoom(code);
+    if (!room) return cb?.({ error: "Room not found." });
+    if (!isRoomHost(room, socket)) return cb?.({ error: "Only the host can do that." });
+    if (removeOwnCategory(room, name)) broadcastRoom(room.code);
+    cb?.({ ok: true });
+  });
+
   socket.on("category_create", async ({ code, gameId, name, force }, cb) => {
     const room = getRoom(code);
     if (!room) return cb?.({ error: "Room not found.", kind: "invalid" });

@@ -3,6 +3,7 @@ import HowToPlay from '../HowToPlay'
 import { catalogEntry } from '../catalog'
 import NumberStepper from '../NumberStepper'
 import AiCustomOption from '../AiCustomOption'
+import { useOwnCategoryPicker, CustomCategorySlot } from '../OwnCategory'
 import { ROUND_MIN, ROUND_MAX, ROUND_DEFAULT, clampRounds } from '../roundConfig'
 
 // Keep in sync with CATEGORIES in server/games/whoAmIBank.js.
@@ -30,13 +31,17 @@ export default function WhoAmISetup({
   aiContent = {},
   aiEnabled = false,
   onGenerateContent,
+  ownContent = {},
+  onUseOwnCategory,
+  onRemoveOwnCategory,
 }) {
   // This room's AI "Custom Theme" names (the identities stay server-side).
   const customThemes = aiContent[gameId] ?? []
+  const ownNames = ownContent[gameId] ?? [] // host's own lists, sent to this room
   const savedCats = Array.isArray(saved?.categories) ? saved.categories : []
   const [randomEach, setRandomEach] = useState(() => savedCats.includes(RANDOM))
   const [categories, setCategories] = useState(() => {
-    const valid = new Set([...ALL_KEYS, ...customThemes])
+    const valid = new Set([...ALL_KEYS, ...customThemes, ...ownNames])
     const fromSaved = savedCats.filter((k) => valid.has(k))
     return fromSaved.length ? fromSaved : ALL_KEYS
   })
@@ -55,6 +60,26 @@ export default function WhoAmISetup({
       return [...prev, key]
     })
   }
+
+  const own = useOwnCategoryPicker({
+    gameId,
+    playerCount,
+    roomOwnNames: ownNames,
+    onUseOwnCategory,
+    onRemoveOwnCategory,
+    disabled: randomEach,
+    isActive: (name) => categories.includes(name),
+    onSelect: (name) => {
+      setRandomEach(false)
+      setCategories((prev) => (prev.includes(name) ? prev : [...prev, name]))
+    },
+    onDeselect: toggleCategory,
+    onRemoved: (name) =>
+      setCategories((prev) => {
+        const next = prev.filter((k) => k !== name)
+        return next.length ? next : ALL_KEYS
+      }),
+  })
 
   function start() {
     onStart({ rounds, categories: randomEach ? [RANDOM] : categories })
@@ -110,14 +135,19 @@ export default function WhoAmISetup({
               {name} <span className="pill-custom-badge">Custom</span>
             </button>
           ))}
+          {own.pills}
         </div>
         <p className="hint hint-block">
           {randomEach
-            ? `Every round pools identities from all ${ALL_KEYS.length + customThemes.length} categories.`
+            ? `Every round pools identities from all ${ALL_KEYS.length + customThemes.length + ownNames.length} categories.`
             : 'Identities are drawn from the categories you turn on.'}
         </p>
-        {aiEnabled && (
+        {own.error && <p className="error">{own.error}</p>}
+        <CustomCategorySlot
+          ownButton={own.button}
+          aiOption={aiEnabled && (
           <AiCustomOption
+            bare
             label="Custom Theme"
             placeholder="e.g. 90s cartoon characters"
             noun="identities"
@@ -128,7 +158,9 @@ export default function WhoAmISetup({
               setCategories((prev) => (prev.includes(name) ? prev : [...prev, name]))
             }}
           />
-        )}
+          )}
+        />
+        {own.sheet}
       </div>
 
       <NumberStepper

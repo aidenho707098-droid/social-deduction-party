@@ -8830,3 +8830,194 @@ body:has(.wh-solve) .host-panel-toggle::before { content: "\1F6E0\FE0F"; font-si
    browser back gesture, settling on a chip edge. */
 .gb-chips { overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-behavior: smooth; }
 .gb-chip { scroll-snap-align: start; }
+
+/* ===== "Make your own" categories (games/OwnCategory.jsx) ===== */
+
+/* The two custom buttons side by side; they stack on narrow phones. */
+.custom-slot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.custom-slot-actions > .pill,
+.pill-group-wrap .custom-slot-actions > .pill {
+  flex: 1 1 140px;
+  width: auto;
+  min-width: 0;
+}
+.custom-slot-actions > .ai-custom-bare {
+  flex: 1 1 100%;
+}
+.pill.pill-own-feature {
+  min-height: 48px;
+  margin: 0;
+  padding: 16px;
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: var(--r-md-alt);
+  border: 2px solid var(--violet);
+  background: var(--surface);
+  color: var(--violet-ink);
+  box-shadow: var(--shadow-sm);
+}
+
+/* A saved category's pill plus its small edit button, kept together. */
+.own-pill-wrap {
+  display: inline-flex;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.own-pill-wrap > .pill {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  overflow-wrap: anywhere;
+}
+.own-pill-edit {
+  flex: 0 0 44px;
+  min-height: 44px;
+  border: 2px solid var(--border);
+  border-left: 0;
+  border-radius: 0 var(--r-pill) var(--r-pill) 0;
+  background: var(--surface);
+  color: var(--violet-ink);
+  font-size: 18px;
+  cursor: pointer;
+}
+.own-pill[aria-busy='true'] { opacity: 0.6; }
+.pill-yours-badge {
+  background: var(--gold-tint-2);
+  color: var(--gold-ink);
+}
+
+/* The editor sheet. Its backdrop follows the visual viewport (inline
+   height/top from JS) so the Save bar sits above the phone keyboard. */
+.own-sheet-backdrop {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100dvh;
+  z-index: 1100;
+  background: rgba(36, 31, 51, 0.5);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: gb-fade-in var(--dur-2) ease both;
+}
+.own-sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 28px 12px 0 0;
+  box-shadow: var(--shadow-lg);
+  animation: gb-sheet-up var(--dur-3) var(--ease-out) both;
+}
+.own-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 16px 6px;
+}
+.own-sheet-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.2;
+}
+.own-sheet-close {
+  flex: 0 0 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 18px;
+  cursor: pointer;
+}
+.own-sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.own-input {
+  padding: 11px 12px;
+  font-size: 16px; /* 16px+ stops iOS zooming in on focus */
+  min-width: 0;
+}
+.own-entries-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.own-count {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--coral-ink);
+  font-variant-numeric: tabular-nums;
+}
+.own-count.own-count-ok { color: var(--violet-ink); }
+.own-hint { margin: 0; }
+.own-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.own-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.own-row > .own-input { flex: 1 1 0; }
+.own-row-bad > .own-input { border-color: var(--coral); }
+.own-row-delete {
+  flex: 0 0 44px;
+  height: 44px;
+  border: 2px solid var(--border);
+  border-radius: var(--r-sm-alt);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+.own-row-flag {
+  flex: 1 1 100%;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--coral-ink);
+}
+.own-sheet-body .btn.own-add-row { align-self: flex-start; width: auto; padding-inline: 0; }
+.own-sheet-body .btn.own-delete { color: var(--coral-ink); margin-top: 8px; }
+.own-sheet-body .btn.own-delete-confirm { font-weight: 700; }
+.own-sheet-foot {
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.own-why {
+  margin: 0;
+  font-size: 14px;
+  color: var(--coral-ink);
+}
+.own-sheet-foot .btn:disabled { opacity: 0.5; }

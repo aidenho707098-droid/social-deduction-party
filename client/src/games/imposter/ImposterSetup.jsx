@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CATEGORY_NAMES, RANDOM_CATEGORY } from './words'
 import HowToPlay from '../HowToPlay'
 import AiCustomOption from '../AiCustomOption'
+import { useOwnCategoryPicker, CustomCategorySlot } from '../OwnCategory'
 
 export default function ImposterSetup({
   gameId,
@@ -15,9 +16,14 @@ export default function ImposterSetup({
   aiContent = {},
   aiEnabled = false,
   onGenerateContent,
+  // "Make your own" (no AI): names registered in this room + the register call.
+  ownContent = {},
+  onUseOwnCategory,
+  onRemoveOwnCategory,
 }) {
   const canUseTwoImposters = playerCount >= 4
   const customCategories = aiContent[gameId] ?? [] // names generated this session
+  const ownNames = ownContent[gameId] ?? [] // host's own lists, sent to this room
 
   // Pre-fill from the host's last settings for this game this room. Clamp
   // "2 imposters" back to 1 if there aren't enough players for it now.
@@ -27,11 +33,22 @@ export default function ImposterSetup({
   })
 
   const validCategory = (name) =>
-    [...CATEGORY_NAMES, ...customCategories, RANDOM_CATEGORY].includes(name)
+    [...CATEGORY_NAMES, ...customCategories, ...ownNames, RANDOM_CATEGORY].includes(name)
 
   const [category, setCategory] = useState(() =>
     validCategory(saved?.category) ? saved.category : CATEGORY_NAMES[0],
   )
+
+  const own = useOwnCategoryPicker({
+    gameId,
+    playerCount,
+    roomOwnNames: ownNames,
+    onUseOwnCategory,
+    onRemoveOwnCategory,
+    isActive: (name) => category === name,
+    onSelect: setCategory,
+    onRemoved: () => setCategory(CATEGORY_NAMES[0]),
+  })
 
   return (
     <div className="screen setup-screen">
@@ -88,6 +105,7 @@ export default function ImposterSetup({
               {name}
             </button>
           ))}
+          {own.pills}
           <button
             type="button"
             className={`pill ${category === RANDOM_CATEGORY ? 'pill-active' : ''}`}
@@ -101,8 +119,12 @@ export default function ImposterSetup({
           <p className="hint">The app will pick a category at random when the round starts.</p>
         )}
 
-        {aiEnabled && (
+        {own.error && <p className="error">{own.error}</p>}
+        <CustomCategorySlot
+          ownButton={own.button}
+          aiOption={aiEnabled && (
           <AiCustomOption
+            bare
             label="Custom Category"
             placeholder="Kitchen Utensils"
             noun="word list"
@@ -110,7 +132,9 @@ export default function ImposterSetup({
             onGenerate={(name, cb) => onGenerateContent(gameId, name, cb)}
             onGenerated={(name) => setCategory(name)}
           />
-        )}
+          )}
+        />
+        {own.sheet}
       </div>
 
       {error && <p className="error">{error}</p>}

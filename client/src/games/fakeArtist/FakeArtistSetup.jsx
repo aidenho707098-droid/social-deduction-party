@@ -3,6 +3,7 @@ import HowToPlay from '../HowToPlay'
 import { catalogEntry } from '../catalog'
 import NumberStepper from '../NumberStepper'
 import AiCustomOption from '../AiCustomOption'
+import { useOwnCategoryPicker, CustomCategorySlot } from '../OwnCategory'
 import { ROUND_MIN, ROUND_MAX, ROUND_DEFAULT, clampRounds } from '../roundConfig'
 
 const { minPlayers: MIN_PLAYERS } = catalogEntry('fake-artist')
@@ -29,12 +30,16 @@ export default function FakeArtistSetup({
   aiContent = {},
   aiEnabled = false,
   onGenerateContent,
+  ownContent = {},
+  onUseOwnCategory,
+  onRemoveOwnCategory,
 }) {
   const customThemes = aiContent[gameId] ?? [] // AI theme names this session
+  const ownNames = ownContent[gameId] ?? [] // host's own lists, sent to this room
   const savedCats = Array.isArray(saved?.categories) ? saved.categories : []
   const [randomEach, setRandomEach] = useState(() => savedCats.includes(RANDOM))
   const [categories, setCategories] = useState(() => {
-    const valid = new Set([...CATEGORY_OPTIONS, ...customThemes])
+    const valid = new Set([...CATEGORY_OPTIONS, ...customThemes, ...ownNames])
     const fromSaved = savedCats.filter((k) => valid.has(k))
     return fromSaved.length ? fromSaved : [...CATEGORY_OPTIONS]
   })
@@ -50,6 +55,26 @@ export default function FakeArtistSetup({
       return [...prev, key]
     })
   }
+
+  const own = useOwnCategoryPicker({
+    gameId,
+    playerCount,
+    roomOwnNames: ownNames,
+    onUseOwnCategory,
+    onRemoveOwnCategory,
+    disabled: randomEach,
+    isActive: (name) => categories.includes(name),
+    onSelect: (name) => {
+      setRandomEach(false)
+      setCategories((prev) => (prev.includes(name) ? prev : [...prev, name]))
+    },
+    onDeselect: toggleCategory,
+    onRemoved: (name) =>
+      setCategories((prev) => {
+        const next = prev.filter((k) => k !== name)
+        return next.length ? next : [...CATEGORY_OPTIONS]
+      }),
+  })
 
   function start() {
     onStart({ rounds, categories: randomEach ? [RANDOM] : categories })
@@ -107,14 +132,19 @@ export default function FakeArtistSetup({
               {name}
             </button>
           ))}
+          {own.pills}
         </div>
         <p className="hint hint-block">
           {randomEach
             ? 'Every round pulls a fresh random category.'
             : 'Words are drawn from the categories you turn on, no repeats. The category is shown to everyone.'}
         </p>
-        {aiEnabled && (
+        {own.error && <p className="error">{own.error}</p>}
+        <CustomCategorySlot
+          ownButton={own.button}
+          aiOption={aiEnabled && (
           <AiCustomOption
+            bare
             label="Custom Theme"
             placeholder="Christmas"
             noun="word set"
@@ -125,7 +155,9 @@ export default function FakeArtistSetup({
               setCategories((prev) => (prev.includes(name) ? prev : [...prev, name]))
             }}
           />
-        )}
+          )}
+        />
+        {own.sheet}
       </div>
 
       <NumberStepper

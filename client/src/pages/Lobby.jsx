@@ -227,6 +227,11 @@ export default function Lobby() {
     createCategory: (gameId, name, force, cb) =>
       socket.timeout(AI_ACK_TIMEOUT_MS).emit('category_create', { code, gameId, name, force }, (err, res) =>
         cb(err ? { error: SERVER_UNREACHABLE, kind: 'failed' } : res)),
+    // "Make your own" (no AI): register one of the host's saved lists.
+    registerOwnCategory: (gameId, name, entries, cb) =>
+      socket.timeout(10_000).emit('own_category_use', { code, gameId, name, entries }, (err, res) =>
+        cb(err ? { error: SERVER_UNREACHABLE } : res)),
+    removeOwnCategory: (name) => socket.emit('own_category_remove', { code, name }),
     wyrAnswer: (choice) => socket.emit('wyr_answer', { code, choice }),
     wyrReveal: () => socket.emit('wyr_reveal', { code }),
     wyrNextRound: () => socket.emit('wyr_next_round', { code }),
@@ -336,6 +341,11 @@ export default function Lobby() {
     aiContent: room?.aiContent ?? {},
     aiEnabled: room?.aiContentEnabled ?? false,
     onGenerateContent: gameActions.aiGenerateContent,
+    // "Make your own" categories registered in this room (names only) and
+    // the call that registers one.
+    ownContent: room?.ownContent ?? {},
+    onUseOwnCategory: gameActions.registerOwnCategory,
+    onRemoveOwnCategory: gameActions.removeOwnCategory,
     // Alphabet Soup + Hot Potato's shared category selector: the room's
     // custom categories and its "Create category".
     customCategories: room?.customCategories ?? [],

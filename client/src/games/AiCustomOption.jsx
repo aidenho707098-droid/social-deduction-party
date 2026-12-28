@@ -18,6 +18,9 @@ export default function AiCustomOption({
   onGenerate, // (name, cb) => void ; cb gets { ok, name } | { error }
   onGenerated, // (name) => void
   startOpen = false,
+  // Inside <CustomCategorySlot> (beside "Make your own"): render just the
+  // button / form, without its own labelled slot.
+  bare = false,
 }) {
   const [open, setOpen] = useState(startOpen)
   const [name, setName] = useState('')
@@ -45,6 +48,13 @@ export default function AiCustomOption({
   // Always its own full-width block with equal space above and below (see
   // .ai-custom-slot), so it never crowds the preset options around it —
   // whichever layout a setup screen drops it into.
+  if (!open && bare) {
+    return (
+      <button type="button" className="pill pill-custom-feature" onClick={() => setOpen(true)}>
+        ✨ {label}
+      </button>
+    )
+  }
   if (!open) {
     return (
       <div className="ai-custom-slot">
@@ -61,7 +71,7 @@ export default function AiCustomOption({
   }
 
   return (
-    <div className="ai-custom-slot ai-custom">
+    <div className={bare ? 'ai-custom ai-custom-bare' : 'ai-custom-slot ai-custom'}>
       {hint && <p className="hint hint-block">{hint}</p>}
       <div className="row">
         <input
